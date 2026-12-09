@@ -1,0 +1,6 @@
+{
+  "name": "FaceAnimate",
+  "description": "Anime fotos de retrato em tempo real com piscadas naturais, respiração e sincronização labial por voz ou áudio.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

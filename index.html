@@ -1,0 +1,4668 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FaceAnimate — Animador Facial por Voz</title>
+    <meta
+      name="description"
+      content="Anime fotos de retrato em tempo real com piscadas naturais, respiração e sincronização labial por voz ou áudio."
+    />
+    <meta property="og:title" content="FaceAnimate — Animador Facial por Voz" />
+    <meta
+      property="og:description"
+      content="Anime fotos de retrato em tempo real com piscadas naturais, respiração e sincronização labial por voz ou áudio."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #0b0d11;
+        --bg-surface: #13161c;
+        --bg-elevated: #191d25;
+        --bg-hover: #212631;
+        --border-subtle: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.14);
+        --text-primary: #f4f5f7;
+        --text-secondary: #9ca3af;
+        --text-muted: #6b7280;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: rgba(37, 99, 235, 0.14);
+        --record: #e11d48;
+        --record-hover: #be123c;
+        --success: #16a34a;
+        --warning: #d97706;
+        --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+        --radius-lg: 14px;
+        --radius-md: 10px;
+        --radius-sm: 8px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100%;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Top Bar (3-zone contract) */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        padding: 14px 28px;
+        border-bottom: 1px solid var(--border-subtle);
+        background: var(--bg-canvas);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+
+      .brand {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .topnav {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .topnav-link {
+        background: none;
+        border: none;
+        padding: 4px 0;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .topnav-link:hover {
+        color: var(--text-primary);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .topbar-action {
+        flex-shrink: 0;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 8px 16px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition:
+          background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .btn:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background-color: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+      }
+
+      .btn-record {
+        background-color: var(--record);
+        color: #ffffff;
+      }
+
+      .btn-record:hover:not(:disabled) {
+        background-color: var(--record-hover);
+      }
+
+      .btn-secondary {
+        background-color: var(--bg-elevated);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--bg-hover);
+      }
+
+      .btn-ghost {
+        background-color: transparent;
+        border-color: var(--border-subtle);
+        color: var(--text-secondary);
+      }
+
+      .btn-ghost:hover:not(:disabled) {
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+      }
+
+      .btn-full {
+        width: 100%;
+      }
+
+      .icon {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+
+      /* Main Studio Workspace */
+      .studio-shell {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 24px 28px 36px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 24px;
+        align-items: start;
+      }
+
+      /* Stage Viewport (Focal Anchor) */
+      .stage-panel {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .stage-viewport {
+        position: relative;
+        width: 100%;
+        min-height: 460px;
+        height: min(68vh, 660px);
+        background: radial-gradient(circle at 50% 35%, #191e27 0%, #0d1016 78%);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        transition: border-color 180ms ease;
+      }
+
+      .stage-viewport.drag-over {
+        border-color: var(--accent);
+        background: radial-gradient(circle at 50% 45%, #1a2436 0%, #0d1016 80%);
+      }
+
+      #stageCanvas {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        display: block;
+        border-radius: 6px;
+      }
+
+      .stage-empty {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 28px;
+        gap: 16px;
+      }
+
+      .stage-empty[hidden] {
+        display: none;
+      }
+
+      .stage-empty-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 0;
+        max-width: 24ch;
+        text-wrap: balance;
+      }
+
+      .stage-empty-copy {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        max-width: 42ch;
+      }
+
+      .stage-empty-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 4px;
+      }
+
+      /* Loading Overlay on Stage */
+      .stage-loader {
+        position: absolute;
+        inset: 0;
+        background: rgba(11, 13, 17, 0.78);
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        z-index: 10;
+        padding: 24px;
+        text-align: center;
+      }
+
+      .stage-loader[hidden] {
+        display: none;
+      }
+
+      .spinner {
+        width: 28px;
+        height: 28px;
+        border: 2.5px solid rgba(255, 255, 255, 0.16);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.75s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Recording Indicator Overlay inside Canvas Frame (only when actually recording) */
+      .rec-indicator {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        background: rgba(15, 17, 22, 0.84);
+        border: 1px solid rgba(225, 29, 72, 0.5);
+        border-radius: var(--radius-sm);
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.8125rem;
+        color: #fecdd3;
+        z-index: 8;
+      }
+
+      .rec-indicator[hidden] {
+        display: none;
+      }
+
+      .rec-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--record);
+        animation: rec-blink 1s ease-in-out infinite;
+      }
+
+      @keyframes rec-blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.25;
+        }
+      }
+
+      /* Stage Bottom Metadata & Quick Tools */
+      .stage-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 2px;
+      }
+
+      .stage-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stage-meta-sep {
+        color: var(--text-muted);
+      }
+
+      .stage-tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-compact {
+        min-height: 34px;
+        padding: 6px 12px;
+        font-size: 0.8125rem;
+      }
+
+      /* Control Sidebar */
+      .controls-panel {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .control-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .control-section + .control-section {
+        padding-top: 20px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .section-title {
+        font-family: var(--font-display);
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+      }
+
+      .section-note {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .btn-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .feedback-text {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+      }
+
+      .feedback-text.is-error {
+        color: #fca5a5;
+      }
+
+      .feedback-text.is-success {
+        color: #86efac;
+      }
+
+      /* Segmented Source Switch */
+      .segmented {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 4px;
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+      }
+
+      .seg-btn {
+        min-height: 36px;
+        padding: 6px 8px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition:
+          background-color 150ms ease,
+          color 150ms ease;
+      }
+
+      .seg-btn[aria-selected='true'],
+      .seg-btn[aria-checked='true'] {
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+      }
+
+      /* Typing / TTS Pane */
+      .tts-pane {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .tts-textarea {
+        width: 100%;
+        min-height: 84px;
+        resize: vertical;
+        padding: 10px 12px;
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+
+      .tts-textarea::placeholder {
+        color: var(--text-muted);
+      }
+
+      .tts-textarea:focus-visible,
+      .voice-select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .voice-select {
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 12px;
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      /* Audio Player Row */
+      .audio-transport {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 2px;
+      }
+
+      .audio-transport[hidden],
+      .mic-pane[hidden],
+      .tts-pane[hidden],
+      .shared-player[hidden] {
+        display: none;
+      }
+
+      .shared-player {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 4px;
+      }
+
+      .transport-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .play-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: var(--radius-sm);
+      }
+
+      .scrub-wrap {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .audio-filename {
+        font-size: 0.8125rem;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .timecode-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      /* Range Sliders */
+      input[type='range'] {
+        width: 100%;
+        height: 6px;
+        accent-color: var(--accent);
+        cursor: pointer;
+        margin: 0;
+      }
+
+      .slider-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .slider-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .slider-val {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.75rem;
+        color: var(--text-primary);
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 36px;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+      }
+
+      .checkbox-row input[type='checkbox'] {
+        width: 17px;
+        height: 17px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      /* Voice Level Meter */
+      .meter-track {
+        width: 100%;
+        height: 8px;
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .meter-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--accent) 0%, #60a5fa 75%, #f59e0b 100%);
+        transition: width 60ms linear;
+      }
+
+      /* Modal (Help / Guide) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 7, 10, 0.76);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 50;
+      }
+
+      .modal-backdrop[hidden] {
+        display: none;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 480px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .modal-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 600;
+      }
+
+      .modal-list {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 0.9rem;
+      }
+
+      .modal-list strong {
+        color: var(--text-primary);
+      }
+
+      /* Responsive Rules */
+      @media (max-width: 980px) {
+        .studio-shell {
+          grid-template-columns: 1fr;
+          padding: 16px 16px 28px;
+          gap: 16px;
+        }
+
+        .stage-viewport {
+          min-height: 360px;
+          height: 54vh;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .topbar {
+          padding: 12px 16px;
+          gap: 12px;
+        }
+
+        .topnav {
+          display: none;
+        }
+
+        .btn {
+          min-height: 44px;
+        }
+
+        .btn-compact {
+          min-height: 38px;
+        }
+
+        .btn-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a href="#stage" class="brand">FaceAnimate</a>
+
+      <nav class="topnav" aria-label="Atalhos do estúdio">
+        <button type="button" class="topnav-link" id="navLoadPhotoBtn">Carregar foto</button>
+        <button type="button" class="topnav-link" id="navDemoBtn">Retrato demo</button>
+        <button type="button" class="topnav-link" id="navTypeBtn">Digitar texto</button>
+        <button type="button" class="topnav-link" id="navMicBtn">Microfone</button>
+        <button type="button" class="topnav-link" id="navHelpBtn">Como funciona</button>
+      </nav>
+
+      <div class="topbar-action">
+        <button type="button" class="btn btn-primary" id="headerRecordBtn" disabled>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="7" />
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+          </svg>
+          <span id="headerRecordLabel">Gravar e Baixar Vídeo</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="studio-shell">
+      <section class="stage-panel" id="stage" aria-label="Palco de animação facial">
+        <div class="stage-viewport" id="dropZone">
+          <canvas id="stageCanvas" width="720" height="960" aria-label="Pré-visualização do rosto animado"></canvas>
+
+          <div class="rec-indicator" id="recIndicator" hidden>
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span>REC</span>
+            <span id="recTimer">00:00</span>
+          </div>
+
+          <div class="stage-loader" id="stageLoader" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+            <p class="feedback-text" id="loaderText" style="color: var(--text-primary); margin: 0;">
+              Detectando pontos faciais...
+            </p>
+          </div>
+
+          <div class="stage-empty" id="stageEmpty">
+            <h1 class="stage-empty-title">Dê vida a qualquer retrato com sua voz</h1>
+            <p class="stage-empty-copy">
+              Carregue uma foto frontal nítida ou arraste para cá. O MediaPipe mapeia olhos, sobrancelhas, boca e queixo automaticamente.
+            </p>
+            <div class="stage-empty-actions">
+              <button type="button" class="btn btn-primary" id="emptyUploadBtn">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>Carregar foto do rosto</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="emptyDemoBtn">
+                <span>Testar retrato demo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <div class="stage-meta" id="stageMeta">
+            <span id="landmarkStatus">Aguardando foto</span>
+            <span class="stage-meta-sep" aria-hidden="true">·</span>
+            <span id="audioStatus">Sem áudio ativo</span>
+            <span class="stage-meta-sep" aria-hidden="true">·</span>
+            <span id="visemeStatus">Boca: Repouso</span>
+          </div>
+
+          <div class="stage-tools">
+            <button type="button" class="btn btn-ghost btn-compact" id="toggleMeshBtn" disabled>
+              Mostrar malha
+            </button>
+            <button type="button" class="btn btn-ghost btn-compact" id="blinkNowBtn" disabled>
+              Piscar agora
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="controls-panel" aria-label="Controles de animação e áudio">
+        <!-- 01. Foto -->
+        <section class="control-section">
+          <div class="section-heading">
+            <h2 class="section-title">01. Foto do Retrato</h2>
+            <span class="section-note" id="imageResolution">—</span>
+          </div>
+
+          <input type="file" id="photoInput" accept="image/*" hidden />
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="uploadPhotoBtn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>Carregar foto</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="loadDemoBtn">
+              <span>Usar foto demo</span>
+            </button>
+          </div>
+
+          <p class="feedback-text" id="photoFeedback">
+            Prefira fotos frontais bem iluminadas com expressão neutra.
+          </p>
+        </section>
+
+        <!-- 02. Voz e Áudio -->
+        <section class="control-section">
+          <div class="section-heading">
+            <h2 class="section-title">02. Voz e Áudio</h2>
+            <span class="section-note" id="voiceDbLabel">0%</span>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Fonte de áudio">
+            <button
+              type="button"
+              class="seg-btn"
+              id="tabTts"
+              role="tab"
+              aria-selected="true"
+            >
+              Digitar
+            </button>
+            <button
+              type="button"
+              class="seg-btn"
+              id="tabAudioFile"
+              role="tab"
+              aria-selected="false"
+            >
+              Arquivo
+            </button>
+            <button
+              type="button"
+              class="seg-btn"
+              id="tabMic"
+              role="tab"
+              aria-selected="false"
+            >
+              Microfone
+            </button>
+          </div>
+
+          <input type="file" id="audioInput" accept="audio/*,.mp3,.wav,.ogg,.m4a" hidden />
+
+          <!-- Pane: Text to Speech -->
+          <div class="tts-pane" id="ttsPane">
+            <div class="field-group">
+              <label class="field-label" for="ttsTextInput">
+                <span>Texto para o retrato falar</span>
+                <span class="section-note" id="ttsCharCount">0 / 1200</span>
+              </label>
+              <textarea
+                id="ttsTextInput"
+                class="tts-textarea"
+                rows="3"
+                maxlength="1200"
+                placeholder="Digite uma frase ou mensagem aqui..."
+              >Olá! Agora eu posso conversar com você usando a voz que você escolher.</textarea>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Gênero da voz</span>
+              <div class="segmented" style="grid-template-columns: 1fr 1fr;" role="radiogroup" aria-label="Gênero da voz">
+                <button
+                  type="button"
+                  class="seg-btn"
+                  id="ttsGenderMale"
+                  role="radio"
+                  aria-checked="true"
+                >
+                  Homem
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  id="ttsGenderFemale"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  Mulher
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="ttsVoiceSelect">
+                <span>Idade da voz</span>
+              </label>
+              <select id="ttsVoiceSelect" class="voice-select">
+                <option value="14">14 anos · Garoto</option>
+                <option value="17">17 anos · Jovem</option>
+                <option value="25" selected>25 anos · Jovem adulto</option>
+                <option value="40">40 anos · Adulto</option>
+                <option value="65">65 anos · Idoso</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-full" id="ttsSpeakBtn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <span id="ttsSpeakLabel">Gerar voz e falar</span>
+            </button>
+
+            <p class="feedback-text" id="ttsFeedback">
+              Escolha Homem ou Mulher e a faixa etária para gerar a fala sincronizada.
+            </p>
+          </div>
+
+          <!-- Pane: Audio File -->
+          <div class="audio-transport" id="audioFilePane" hidden>
+            <button type="button" class="btn btn-secondary btn-full" id="uploadAudioBtn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              <span>Carregar áudio (.mp3 ou .wav)</span>
+            </button>
+          </div>
+
+          <!-- Shared Playback Transport (for TTS and Audio File) -->
+          <div class="shared-player" id="sharedPlayer">
+            <div class="transport-bar" id="transportBar" hidden>
+              <button
+                type="button"
+                class="btn btn-primary play-btn"
+                id="playPauseBtn"
+                aria-label="Reproduzir áudio"
+              >
+                <svg class="icon" id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4" />
+                </svg>
+                <svg class="icon" id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                  <rect x="6" y="4" width="4" height="16" />
+                  <rect x="14" y="4" width="4" height="16" />
+                </svg>
+              </button>
+
+              <div class="scrub-wrap">
+                <span class="audio-filename" id="audioFileName">audio.mp3</span>
+                <input type="range" id="audioSeek" min="0" max="100" step="0.1" value="0" aria-label="Progresso do áudio" />
+                <div class="timecode-row">
+                  <span id="audioCurrentTime">00:00</span>
+                  <span id="audioDuration">00:00</span>
+                </div>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <span>Repetir áudio continuamente</span>
+              <input type="checkbox" id="loopAudioToggle" checked />
+            </label>
+          </div>
+
+          <!-- Pane: Microphone -->
+          <div class="mic-pane" id="micPane" hidden>
+            <button type="button" class="btn btn-secondary btn-full" id="micToggleBtn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+              <span id="micBtnLabel">Ativar microfone</span>
+            </button>
+            <p class="feedback-text" id="micFeedback" style="margin-top: 8px;">
+              O áudio do microfone não retorna aos alto-falantes para evitar microfonia.
+            </p>
+          </div>
+
+          <div class="meter-track" aria-label="Nível de voz em tempo real">
+            <div class="meter-fill" id="voiceMeterFill"></div>
+          </div>
+        </section>
+
+        <!-- 03. Naturalidade -->
+        <section class="control-section">
+          <div class="section-heading">
+            <h2 class="section-title">03. Movimento Natural</h2>
+            <span class="section-note">Anti-robô</span>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Expressão do rosto e voz</span>
+            <div class="segmented" style="grid-template-columns: repeat(4, 1fr);" role="radiogroup" aria-label="Expressão facial">
+              <button type="button" class="seg-btn" data-emotion="natural" role="radio" aria-checked="true">
+                Natural
+              </button>
+              <button type="button" class="seg-btn" data-emotion="happy" role="radio" aria-checked="false">
+                Sorriso
+              </button>
+              <button type="button" class="seg-btn" data-emotion="serious" role="radio" aria-checked="false">
+                Sério
+              </button>
+              <button type="button" class="seg-btn" data-emotion="excited" role="radio" aria-checked="false">
+                Animado
+              </button>
+            </div>
+          </div>
+
+          <div class="slider-field">
+            <label class="slider-label" for="mouthGainSlider">
+              <span>Expressividade da boca e queixo</span>
+              <span class="slider-val" id="mouthGainVal">1.0x</span>
+            </label>
+            <input type="range" id="mouthGainSlider" min="0.4" max="1.8" step="0.1" value="1.0" />
+          </div>
+
+          <div class="slider-field">
+            <label class="slider-label" for="breathSlider">
+              <span>Respiração (tórax) e mov. da cabeça</span>
+              <span class="slider-val" id="breathVal">1.0x</span>
+            </label>
+            <input type="range" id="breathSlider" min="0" max="2.0" step="0.1" value="1.0" />
+          </div>
+
+          <label class="checkbox-row">
+            <span>Piscadas automáticas (2 a 5 s)</span>
+            <input type="checkbox" id="autoBlinkToggle" checked />
+          </label>
+        </section>
+
+        <!-- 04. Exportação -->
+        <section class="control-section">
+          <div class="section-heading">
+            <h2 class="section-title">04. Exportar Vídeo</h2>
+            <span class="section-note">WebM com áudio</span>
+          </div>
+
+          <label class="checkbox-row">
+            <span>Parar gravação ao fim do áudio</span>
+            <input type="checkbox" id="autoStopRecordToggle" checked />
+          </label>
+
+          <button type="button" class="btn btn-primary btn-full" id="sidebarRecordBtn" disabled>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="7" />
+              <circle cx="12" cy="12" r="3" fill="currentColor" />
+            </svg>
+            <span id="sidebarRecordLabel">Gravar e Baixar Vídeo</span>
+          </button>
+
+          <p class="feedback-text" id="recordFeedback">
+            Carregue um retrato para habilitar a gravação sincronizada com áudio.
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <!-- How it works modal -->
+    <div class="modal-backdrop" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 class="modal-title" id="helpTitle">Como o FaceAnimate funciona</h2>
+          <button type="button" class="btn btn-ghost btn-compact" id="closeHelpBtn" aria-label="Fechar janela">
+            Fechar
+          </button>
+        </div>
+        <ol class="modal-list">
+          <li>
+            <strong>Detecção automática:</strong> O MediaPipe Face Landmarker localiza olhos, pálpebras, sobrancelhas, lábios e contorno do maxilar na foto.
+          </li>
+          <li>
+            <strong>Malha triangular suave:</strong> Em vez de recortes quadrados, uma malha deformável move lábios, bochechas e queixo em conjunto, com cavidade oral sombreada ao abrir a boca.
+          </li>
+          <li>
+            <strong>Ritmo da voz:</strong> A Web Audio API analisa volume e frequências para alternar abertura vertical e arredondamento dos lábios, enquanto piscadas aleatórias (2–5 s) e respiração mantêm o rosto vivo.
+          </li>
+          <li>
+            <strong>Gravação direta:</strong> Clique em <em>Gravar e Baixar Vídeo</em> para capturar o canvas junto com o áudio e salvar o arquivo direto no navegador.
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <script type="module">
+      // =========================================================================
+      // FaceAnimate — Real-time Facial Mesh Animator + Web Audio + MediaRecorder
+      // =========================================================================
+
+      const SAMPLE_PORTRAIT_URL = '/src/assets/images/sample_portrait_studio_1796785328129.jpg';
+      const MEDIAPIPE_BUNDLE_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs';
+      const MEDIAPIPE_WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm';
+      const FACE_LANDMARKER_MODEL =
+        'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+      // MediaPipe landmark index groups
+      const IDX = {
+        leftEyeUpper: [246, 161, 160, 159, 158, 157, 173],
+        leftEyeLower: [7, 163, 144, 145, 153, 154, 155],
+        leftEyeLoop: [33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7],
+        leftEyeCrease: [27, 28, 29, 30, 56],
+        leftBrow: [70, 63, 105, 66, 107, 46, 53, 52, 65, 55],
+
+        rightEyeUpper: [398, 384, 385, 386, 387, 388, 466],
+        rightEyeLower: [382, 381, 380, 374, 373, 390, 249],
+        rightEyeLoop: [362, 398, 384, 385, 386, 387, 388, 466, 263, 249, 390, 373, 374, 380, 381, 382],
+        rightEyeCrease: [257, 258, 259, 260, 286],
+        rightBrow: [300, 293, 334, 296, 336, 276, 283, 282, 295, 285],
+
+        outerLip: [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146],
+        upperLipAll: [185, 40, 39, 37, 0, 267, 269, 270, 409, 191, 80, 81, 82, 13, 312, 311, 310, 415],
+        lowerLipAll: [146, 91, 181, 84, 17, 314, 405, 321, 375, 95, 88, 178, 87, 14, 317, 402, 318, 324],
+        lipCorners: [61, 291, 78, 308],
+        innerLip: [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95],
+        innerLipUpper: [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308],
+        innerLipLower: [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308],
+
+        jawOval: [172, 136, 150, 149, 176, 148, 152, 377, 400, 378, 379, 365, 397],
+        upperOval: [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109],
+        noseBridge: [168, 6, 197, 5, 4, 1, 2, 98, 327, 116, 345, 50, 280, 195, 9, 151, 108, 69, 104, 68, 337, 299, 333, 298, 100, 47, 126, 209, 49, 131, 134, 51, 329, 277, 355, 429, 279, 360, 363, 281],
+        perioralCheeks: [
+          57, 43, 106, 182, 83, 18, 313, 406, 335, 273, 287, 410, 322, 391, 393, 164, 167, 165, 92, 186,
+          205, 425, 187, 411, 207, 427, 212, 432, 200, 199, 175, 171, 140, 170, 169, 135, 396, 369, 395, 394, 364,
+          202, 204, 194, 201, 208, 428, 421, 418, 424, 422, 36, 203, 206, 216, 214, 192, 213, 147, 123,
+          266, 423, 426, 436, 434, 416, 433, 376, 352
+        ],
+      };
+
+      // DOM References
+      const stageCanvas = document.getElementById('stageCanvas');
+      const ctx = stageCanvas.getContext('2d', { alpha: false });
+      const dropZone = document.getElementById('dropZone');
+      const stageEmpty = document.getElementById('stageEmpty');
+      const stageLoader = document.getElementById('stageLoader');
+      const loaderText = document.getElementById('loaderText');
+
+      const photoInput = document.getElementById('photoInput');
+      const audioInput = document.getElementById('audioInput');
+
+      const uploadPhotoBtn = document.getElementById('uploadPhotoBtn');
+      const emptyUploadBtn = document.getElementById('emptyUploadBtn');
+      const loadDemoBtn = document.getElementById('loadDemoBtn');
+      const emptyDemoBtn = document.getElementById('emptyDemoBtn');
+      const navLoadPhotoBtn = document.getElementById('navLoadPhotoBtn');
+      const navDemoBtn = document.getElementById('navDemoBtn');
+      const navTypeBtn = document.getElementById('navTypeBtn');
+      const navMicBtn = document.getElementById('navMicBtn');
+      const navHelpBtn = document.getElementById('navHelpBtn');
+
+      const toggleMeshBtn = document.getElementById('toggleMeshBtn');
+      const blinkNowBtn = document.getElementById('blinkNowBtn');
+
+      const tabTts = document.getElementById('tabTts');
+      const tabAudioFile = document.getElementById('tabAudioFile');
+      const tabMic = document.getElementById('tabMic');
+      const ttsPane = document.getElementById('ttsPane');
+      const audioFilePane = document.getElementById('audioFilePane');
+      const sharedPlayer = document.getElementById('sharedPlayer');
+      const micPane = document.getElementById('micPane');
+      const ttsTextInput = document.getElementById('ttsTextInput');
+      const ttsCharCount = document.getElementById('ttsCharCount');
+      const ttsGenderMale = document.getElementById('ttsGenderMale');
+      const ttsGenderFemale = document.getElementById('ttsGenderFemale');
+      const ttsVoiceSelect = document.getElementById('ttsVoiceSelect');
+      const ttsSpeakBtn = document.getElementById('ttsSpeakBtn');
+      const ttsSpeakLabel = document.getElementById('ttsSpeakLabel');
+      const ttsFeedback = document.getElementById('ttsFeedback');
+      const uploadAudioBtn = document.getElementById('uploadAudioBtn');
+      const transportBar = document.getElementById('transportBar');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const audioFileNameEl = document.getElementById('audioFileName');
+      const audioSeek = document.getElementById('audioSeek');
+      const audioCurrentTimeEl = document.getElementById('audioCurrentTime');
+      const audioDurationEl = document.getElementById('audioDuration');
+      const loopAudioToggle = document.getElementById('loopAudioToggle');
+
+      const micToggleBtn = document.getElementById('micToggleBtn');
+      const micBtnLabel = document.getElementById('micBtnLabel');
+      const micFeedback = document.getElementById('micFeedback');
+      const voiceMeterFill = document.getElementById('voiceMeterFill');
+      const voiceDbLabel = document.getElementById('voiceDbLabel');
+
+      const emotionButtons = Array.from(document.querySelectorAll('[data-emotion]'));
+      const mouthGainSlider = document.getElementById('mouthGainSlider');
+      const mouthGainVal = document.getElementById('mouthGainVal');
+      const breathSlider = document.getElementById('breathSlider');
+      const breathVal = document.getElementById('breathVal');
+      const autoBlinkToggle = document.getElementById('autoBlinkToggle');
+      const autoStopRecordToggle = document.getElementById('autoStopRecordToggle');
+
+      const headerRecordBtn = document.getElementById('headerRecordBtn');
+      const headerRecordLabel = document.getElementById('headerRecordLabel');
+      const sidebarRecordBtn = document.getElementById('sidebarRecordBtn');
+      const sidebarRecordLabel = document.getElementById('sidebarRecordLabel');
+      const recIndicator = document.getElementById('recIndicator');
+      const recTimerEl = document.getElementById('recTimer');
+      const recordFeedback = document.getElementById('recordFeedback');
+
+      const landmarkStatus = document.getElementById('landmarkStatus');
+      const audioStatus = document.getElementById('audioStatus');
+      const visemeStatus = document.getElementById('visemeStatus');
+      const imageResolution = document.getElementById('imageResolution');
+      const photoFeedback = document.getElementById('photoFeedback');
+
+      const helpModal = document.getElementById('helpModal');
+      const closeHelpBtn = document.getElementById('closeHelpBtn');
+
+      // Application State
+      let faceLandmarker = null;
+      let landmarkerPromise = null;
+
+      let sourceCanvas = null; // Offscreen canvas holding normalized portrait image
+      let texCanvas = null; // 2x high-resolution texture source for crisp lip & skin warping
+      let texScale = 1;
+      let sourceW = 720;
+      let sourceH = 960;
+      let landmarks = null; // Array of {x, y} in pixel coords
+      let faceMetrics = null; // Normalized face scale, center, lip distances, sampled eyelid colors
+      let meshVertices = []; // [{ id, mpIdx, x, y, role }]
+      let meshTriangles = []; // [{ a, b, c, isMouthInterior }]
+      let mpIndexToVertex = new Map();
+      let lipMeshLoops = null;
+      let showMeshOverlay = false;
+
+      // GPU WebGL seamless bilinear mesh renderer (eliminates 2D Canvas clip seams & grid lines)
+      let glCanvas = null;
+      let glCtx = null;
+      let glState = null;
+
+      // Audio State (Web Audio API)
+      let audioCtx = null;
+      let analyser = null;
+      let freqData = null;
+      let timeData = null;
+      let recordingDest = null;
+      let recorderKeepAliveStarted = false;
+
+      const audioEl = new Audio();
+      audioEl.crossOrigin = 'anonymous';
+      audioEl.loop = true;
+      let mediaElSource = null;
+      let audioObjectUrl = null;
+      let hasAudioFile = false;
+
+      let activeAudioMode = 'tts'; // 'tts' | 'file' | 'mic'
+      let isGeneratingTts = false;
+      let lastGeneratedTtsKey = '';
+      let micStream = null;
+      let micSourceNode = null;
+      let micActive = false;
+
+      // Animation & 12-Viseme State
+      let mouthOpen = 0;
+      let mouthSpread = 0;
+      let jawDrop = 0;
+      let browLift = 0;
+      let voiceSmooth = 0;
+      let speechEnergySlow = 0;
+      let speechPeakEnv = 0.22;
+      let smileTarget = 0;
+      let smileCurrent = 0;
+      let browBiasTarget = 0;
+      let browBiasCurrent = 0;
+      let currentEmotion = 'natural';
+
+      // Active blended viseme parameters + 2nd-order spring velocities for organic coarticulation
+      const visemeState = {
+        jawOpen: 0,
+        lipOpen: 0,
+        width: 0,
+        upperLipCurl: 0,
+        lowerLipTuck: 0,
+        pucker: 0,
+        upperTeethVis: 0,
+        lowerTeethVis: 0,
+        tongueHeight: -0.25,
+        label: 'Repouso',
+      };
+      const visemeVel = {
+        jawOpen: 0,
+        lipOpen: 0,
+        width: 0,
+        upperLipCurl: 0,
+        lowerLipTuck: 0,
+        pucker: 0,
+        upperTeethVis: 0,
+        lowerTeethVis: 0,
+        tongueHeight: 0,
+      };
+      let ttsVisemeTimeline = null; // Time-aligned [{ startSec, endSec, viseme }] or normalized fallback
+      let decodedAudioTrack = null; // Pre-decoded 10ms RMS/ZCR/phrase envelope for zero-lag sync
+      let lastSpectralLabel = 'REST';
+      let lastSpectralHoldUntil = 0;
+      let prevAcousticEnv = 0;
+      let micNoiseFloor = 0.015;
+
+      let blinkAmount = 0;
+      let blinkState = 'idle'; // 'idle' | 'closing' | 'hold' | 'opening'
+      let blinkTimer = 0;
+      let nextBlinkAt = performance.now() + 2600;
+      let doubleBlinkQueued = false;
+
+      let mouthGain = 1.0;
+      let breathGain = 1.0;
+      let autoBlinkEnabled = true;
+
+      // Recording State (MediaRecorder)
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let isRecording = false;
+      let recStartTime = 0;
+      let recTimerInterval = null;
+      let savedLoopBeforeRecord = null;
+
+      // =========================================================================
+      // Utility Helpers
+      // =========================================================================
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '00:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function setFeedback(el, msg, tone = '') {
+        el.textContent = msg;
+        el.classList.remove('is-error', 'is-success');
+        if (tone === 'error') el.classList.add('is-error');
+        if (tone === 'success') el.classList.add('is-success');
+      }
+
+      // =========================================================================
+      // MediaPipe Face Landmarker Initialization
+      // =========================================================================
+      async function runWithoutTfliteInfoLogs(fn) {
+        const origErr = console.error;
+        const origWarn = console.warn;
+        const isBenignTflite = (args) => {
+          const msg = args.map((a) => (typeof a === 'string' ? a : String(a ?? ''))).join(' ');
+          return msg.includes('Created TensorFlow Lite XNNPACK delegate');
+        };
+        console.error = (...args) => {
+          if (isBenignTflite(args)) return;
+          origErr.apply(console, args);
+        };
+        console.warn = (...args) => {
+          if (isBenignTflite(args)) return;
+          origWarn.apply(console, args);
+        };
+        try {
+          return await fn();
+        } finally {
+          console.error = origErr;
+          console.warn = origWarn;
+        }
+      }
+
+      async function getFaceLandmarker() {
+        if (faceLandmarker) return faceLandmarker;
+        if (landmarkerPromise) return landmarkerPromise;
+
+        landmarkerPromise = (async () => {
+          const vision = await import(/* @vite-ignore */ MEDIAPIPE_BUNDLE_URL);
+          const { FaceLandmarker, FilesetResolver } = vision;
+          const filesetResolver = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL);
+
+          faceLandmarker = await runWithoutTfliteInfoLogs(() =>
+            FaceLandmarker.createFromOptions(filesetResolver, {
+              baseOptions: {
+                modelAssetPath: FACE_LANDMARKER_MODEL,
+                delegate: 'CPU',
+              },
+              runningMode: 'IMAGE',
+              numFaces: 1,
+            })
+          );
+          return faceLandmarker;
+        })();
+
+        return landmarkerPromise;
+      }
+
+      // =========================================================================
+      // Bowyer-Watson 2D Delaunay Triangulation
+      // =========================================================================
+      function triangulateDelaunay(points, width, height) {
+        // Super-triangle enclosing all points
+        const M = Math.max(width, height) * 10;
+        const p1 = { x: -M, y: -M, super: true };
+        const p2 = { x: 2 * M, y: -M, super: true };
+        const p3 = { x: width / 2, y: 2 * M, super: true };
+
+        const allPts = [...points, p1, p2, p3];
+        const i1 = points.length;
+        const i2 = points.length + 1;
+        const i3 = points.length + 2;
+
+        let triangles = [makeTri(i1, i2, i3, allPts)];
+
+        function makeTri(a, b, c, pts) {
+          const pa = pts[a];
+          const pb = pts[b];
+          const pc = pts[c];
+          const ax = pa.x,
+            ay = pa.y;
+          const bx = pb.x,
+            by = pb.y;
+          const cx = pc.x,
+            cy = pc.y;
+          const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+          let ux = 0,
+            uy = 0,
+            r2 = Infinity;
+          if (Math.abs(d) > 1e-8) {
+            const a2 = ax * ax + ay * ay;
+            const b2 = bx * bx + by * by;
+            const c2 = cx * cx + cy * cy;
+            ux = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d;
+            uy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d;
+            r2 = (ax - ux) * (ax - ux) + (ay - uy) * (ay - uy);
+          }
+          return { a, b, c, ux, uy, r2 };
+        }
+
+        for (let pi = 0; pi < points.length; pi++) {
+          const p = allPts[pi];
+          const bad = [];
+          const good = [];
+
+          for (let t = 0; t < triangles.length; t++) {
+            const tri = triangles[t];
+            const dx = p.x - tri.ux;
+            const dy = p.y - tri.uy;
+            if (dx * dx + dy * dy <= tri.r2 + 1e-4) {
+              bad.push(tri);
+            } else {
+              good.push(tri);
+            }
+          }
+
+          const edgeMap = new Map();
+          const addEdge = (u, v) => {
+            const key = u < v ? `${u}_${v}` : `${v}_${u}`;
+            if (edgeMap.has(key)) {
+              edgeMap.delete(key); // Shared internal edge
+            } else {
+              edgeMap.set(key, [u, v]);
+            }
+          };
+
+          for (const tri of bad) {
+            addEdge(tri.a, tri.b);
+            addEdge(tri.b, tri.c);
+            addEdge(tri.c, tri.a);
+          }
+
+          triangles = good;
+          for (const [u, v] of edgeMap.values()) {
+            triangles.push(makeTri(u, v, pi, allPts));
+          }
+        }
+
+        // Filter out super-triangle connections and near-zero-area degenerate triangles
+        const result = [];
+        for (const tri of triangles) {
+          if (tri.a >= i1 || tri.b >= i1 || tri.c >= i1) continue;
+          const pa = points[tri.a];
+          const pb = points[tri.b];
+          const pc = points[tri.c];
+          const area2 = Math.abs((pb.x - pa.x) * (pc.y - pa.y) - (pc.x - pa.x) * (pb.y - pa.y));
+          if (area2 < 0.02) continue;
+          result.push({ a: tri.a, b: tri.b, c: tri.c });
+        }
+        return result;
+      }
+
+      function pointInPolygon(px, py, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i].x,
+            yi = poly[i].y;
+          const xj = poly[j].x,
+            yj = poly[j].y;
+          const intersect = yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-9) + xi;
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      // =========================================================================
+      // Build Facial Mesh & Sample Eyelid Skin Colors
+      // =========================================================================
+      function samplePixelColor(offCtx, x, y, radius = 3) {
+        const sx = clamp(Math.round(x - radius), 0, sourceW - 1);
+        const sy = clamp(Math.round(y - radius), 0, sourceH - 1);
+        const sw = clamp(radius * 2 + 1, 1, sourceW - sx);
+        const sh = clamp(radius * 2 + 1, 1, sourceH - sy);
+        const data = offCtx.getImageData(sx, sy, sw, sh).data;
+        let r = 0,
+          g = 0,
+          b = 0,
+          count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          r += data[i];
+          g += data[i + 1];
+          b += data[i + 2];
+          count++;
+        }
+        return {
+          r: Math.round(r / count),
+          g: Math.round(g / count),
+          b: Math.round(b / count),
+        };
+      }
+
+      function buildFacialRig(rawLandmarks) {
+        landmarks = rawLandmarks.map((pt) => ({
+          x: pt.x * sourceW,
+          y: pt.y * sourceH,
+        }));
+
+        const offCtx = sourceCanvas.getContext('2d');
+
+        // Key anatomical anchors for scale-invariant displacement
+        const leftEyeCenter = {
+          x: (landmarks[33].x + landmarks[133].x) * 0.5,
+          y: (landmarks[159].y + landmarks[145].y) * 0.5,
+        };
+        const rightEyeCenter = {
+          x: (landmarks[362].x + landmarks[263].x) * 0.5,
+          y: (landmarks[386].y + landmarks[374].y) * 0.5,
+        };
+        const interOcular = Math.hypot(rightEyeCenter.x - leftEyeCenter.x, rightEyeCenter.y - leftEyeCenter.y);
+        const faceHeight = Math.hypot(landmarks[152].x - landmarks[10].x, landmarks[152].y - landmarks[10].y);
+
+        // Sample upper eyelid skin tones slightly above each upper lid for seamless blinking
+        const leftLidSamplePt = {
+          x: landmarks[159].x,
+          y: lerp(landmarks[159].y, landmarks[27].y, 0.55),
+        };
+        const rightLidSamplePt = {
+          x: landmarks[386].x,
+          y: lerp(landmarks[386].y, landmarks[257].y, 0.55),
+        };
+
+        const cheekTone = samplePixelColor(offCtx, landmarks[205].x, landmarks[205].y, 6);
+        const noseTone = samplePixelColor(offCtx, landmarks[6].x, landmarks[6].y, 5);
+        const avgLuma =
+          (0.299 * (cheekTone.r + noseTone.r) +
+            0.587 * (cheekTone.g + noseTone.g) +
+            0.114 * (cheekTone.b + noseTone.b)) /
+          510;
+
+        const upperLipSample = {
+          x: landmarks[0].x,
+          y: lerp(landmarks[0].y, landmarks[13].y, 0.55),
+        };
+        const lowerLipSample = {
+          x: landmarks[17].x,
+          y: lerp(landmarks[14].y, landmarks[17].y, 0.45),
+        };
+
+        faceMetrics = {
+          interOcular,
+          faceHeight,
+          faceCenterX: (landmarks[1].x + landmarks[168].x) * 0.5,
+          faceCenterY: (landmarks[1].y + landmarks[168].y) * 0.5,
+          chinX: landmarks[152].x,
+          chinY: landmarks[152].y,
+          mouthCenterX: (landmarks[61].x + landmarks[291].x) * 0.5,
+          mouthCenterY: (landmarks[13].y + landmarks[14].y) * 0.5,
+          mouthWidth: Math.hypot(landmarks[291].x - landmarks[61].x, landmarks[291].y - landmarks[61].y),
+          leftLidColor: samplePixelColor(offCtx, leftLidSamplePt.x, leftLidSamplePt.y, 4),
+          rightLidColor: samplePixelColor(offCtx, rightLidSamplePt.x, rightLidSamplePt.y, 4),
+          upperLipColor: samplePixelColor(offCtx, upperLipSample.x, upperLipSample.y, 3),
+          lowerLipColor: samplePixelColor(offCtx, lowerLipSample.x, lowerLipSample.y, 3),
+          cheekColor: cheekTone,
+          lightingScale: clamp(0.68 + avgLuma * 0.45, 0.65, 1.05),
+        };
+
+        // Collect unique control vertices for Delaunay mesh.
+        // Lip edges keep separate topological zones + Catmull-Rom subdivisions so lips bend smoothly without blocks!
+        meshVertices = [];
+        mpIndexToVertex = new Map();
+
+        const addUniquePoint = (x, y, mpIdx, role, zone = role, triX = x, triY = y, extra = null) => {
+          const isLip = role === 'innerLip' || role === 'midLip' || role === 'outerLip';
+          const mergeRadius = isLip ? 0.35 : 2.2;
+          for (const v of meshVertices) {
+            if (isLip && v.zone !== zone) continue;
+            if (Math.hypot(v.x - x, v.y - y) < mergeRadius) {
+              if (mpIdx !== null && !mpIndexToVertex.has(mpIdx)) {
+                mpIndexToVertex.set(mpIdx, v.id);
+              }
+              return v.id;
+            }
+          }
+          const id = meshVertices.length;
+          meshVertices.push({ id, mpIdx, x, y, triX, triY, role, zone, ...(extra || {}) });
+          if (mpIdx !== null) mpIndexToVertex.set(mpIdx, id);
+          return id;
+        };
+
+        const hasNearbyNonLipVertex = (px, py, minDist) => {
+          for (const v of meshVertices) {
+            if (v.role === 'innerLip' || v.role === 'midLip' || v.role === 'outerLip') continue;
+            if (Math.hypot(v.x - px, v.y - py) < minDist) return true;
+          }
+          return false;
+        };
+
+        // 1. Dense perimeter background grid anchors (fixed safely outside visible frame)
+        const margin = 24;
+        const cols = 8;
+        const rows = 8;
+        for (let r = 0; r <= rows; r++) {
+          for (let c = 0; c <= cols; c++) {
+            if (r === 0 || r === rows || c === 0 || c === cols) {
+              addUniquePoint(
+                lerp(-margin, sourceW + margin, c / cols),
+                lerp(-margin, sourceH + margin, r / rows),
+                null,
+                'boundary'
+              );
+            }
+          }
+        }
+
+        // 2. Head & hair contour ring + soft outer halo so hair and forehead move freely together
+        const headCenterX = faceMetrics.faceCenterX;
+        const headCenterY = lerp(landmarks[168].y, landmarks[10].y, 0.22);
+        const chinY = faceMetrics.chinY;
+        const rxHead = faceMetrics.interOcular * 2.15;
+        const ryTop = faceMetrics.faceHeight * 0.94;
+        const ryBot = Math.max(faceMetrics.faceHeight * 0.58, chinY - headCenterY + faceMetrics.faceHeight * 0.08);
+        for (let k = 0; k < 22; k++) {
+          const ang = (k / 22) * Math.PI * 2;
+          const sinA = Math.sin(ang);
+          const ry = sinA <= 0 ? ryTop : ryBot;
+          const hx = clamp(headCenterX + Math.cos(ang) * rxHead, 8, sourceW - 8);
+          const hy = clamp(headCenterY + sinA * ry, 4, sourceH - 8);
+          if (!hasNearbyNonLipVertex(hx, hy, 10)) {
+            addUniquePoint(hx, hy, null, 'headRing');
+          }
+        }
+
+        // Soft outer transition halo around hair & temples
+        const rxHalo = faceMetrics.interOcular * 3.05;
+        const ryHaloTop = faceMetrics.faceHeight * 1.24;
+        const ryHaloBot = ryBot + faceMetrics.faceHeight * 0.24;
+        for (let k = 0; k < 14; k++) {
+          const ang = (k / 14) * Math.PI * 2;
+          const sinA = Math.sin(ang);
+          const hx = headCenterX + Math.cos(ang) * rxHalo;
+          const hy = headCenterY + sinA * (sinA <= 0 ? ryHaloTop : ryHaloBot);
+          if (hx > 14 && hx < sourceW - 14 && hy > 4 && hy < sourceH - 14) {
+            if (!hasNearbyNonLipVertex(hx, hy, 22)) {
+              addUniquePoint(hx, hy, null, 'headHalo');
+            }
+          }
+        }
+
+        // 2b. Neck, shoulders & thorax grid below chin for visible chest breathing & shoulder rise
+        const availableBelowChin = sourceH - chinY;
+        if (availableBelowChin > 22) {
+          const yStart = chinY + Math.min(faceMetrics.faceHeight * 0.08, availableBelowChin * 0.16);
+          const yEnd = sourceH - Math.max(10, Math.min(18, availableBelowChin * 0.07));
+          const numBodyRows =
+            yEnd <= yStart + 8
+              ? 1
+              : clamp(Math.round(availableBelowChin / Math.max(30, faceMetrics.faceHeight * 0.21)), 2, 5);
+          const minBodySpace = Math.max(12, Math.min(20, faceMetrics.interOcular * 0.24));
+
+          for (let r = 0; r < numBodyRows; r++) {
+            const rowT = numBodyRows === 1 ? 0.5 : r / (numBodyRows - 1);
+            const ry = numBodyRows === 1 ? lerp(chinY, sourceH, 0.52) : lerp(yStart, yEnd, rowT);
+            const colMults =
+              rowT < 0.24
+                ? [-2.8, -1.8, -0.92, 0, 0.92, 1.8, 2.8]
+                : [-4.4, -3.3, -2.2, -1.3, -0.62, 0, 0.62, 1.3, 2.2, 3.3, 4.4];
+
+            for (const mult of colMults) {
+              const bx = headCenterX + mult * faceMetrics.interOcular;
+              if (bx < 14 || bx > sourceW - 14) continue;
+              if (hasNearbyNonLipVertex(bx, ry, minBodySpace)) continue;
+              const isNeckCol = rowT < 0.3 && Math.abs(mult) <= 1.05;
+              addUniquePoint(bx, ry, null, isNeckCol ? 'neck' : 'thorax');
+            }
+
+            // Ensure wide shoulder portraits also have interior breathing coverage near left/right margins
+            if (rowT >= 0.22) {
+              for (const xFrac of [0.08, 0.2, 0.8, 0.92]) {
+                const bx = sourceW * xFrac;
+                if (bx > 14 && bx < sourceW - 14 && !hasNearbyNonLipVertex(bx, ry, minBodySpace)) {
+                  addUniquePoint(bx, ry, null, 'thorax');
+                }
+              }
+            }
+          }
+        }
+
+        // 3. Subdivided smooth Catmull-Rom lip rings (2x midpoints per segment + mid-vermilion ring)
+        const evalCatmull = (p0, p1, p2, p3, t) => {
+          const t2 = t * t;
+          const t3 = t2 * t;
+          return {
+            x:
+              0.5 *
+              (2 * p1.x +
+                (-p0.x + p2.x) * t +
+                (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+                (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+            y:
+              0.5 *
+              (2 * p1.y +
+                (-p0.y + p2.y) * t +
+                (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+                (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+          };
+        };
+
+        const sampleSplineRing = (indices) => {
+          const pts = indices.map((idx) => ({ x: landmarks[idx].x, y: landmarks[idx].y, mpIdx: idx }));
+          const out = [];
+          for (let i = 0; i < pts.length - 1; i++) {
+            out.push(pts[i]);
+            const segLen = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+            const p0 = pts[Math.max(0, i - 1)];
+            const p1 = pts[i];
+            const p2 = pts[i + 1];
+            const p3 = pts[Math.min(pts.length - 1, i + 2)];
+            if (segLen >= 10) {
+              const m1 = evalCatmull(p0, p1, p2, p3, 1 / 3);
+              const m2 = evalCatmull(p0, p1, p2, p3, 2 / 3);
+              out.push({ x: m1.x, y: m1.y, mpIdx: null });
+              out.push({ x: m2.x, y: m2.y, mpIdx: null });
+            } else if (segLen >= 4.5) {
+              const mid = evalCatmull(p0, p1, p2, p3, 0.5);
+              out.push({ x: mid.x, y: mid.y, mpIdx: null });
+            }
+          }
+          out.push(pts[pts.length - 1]);
+          return out;
+        };
+
+        const innerUpperSamples = sampleSplineRing([78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308]);
+        const innerLowerSamples = sampleSplineRing([78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308]);
+        const outerUpperSamples = sampleSplineRing([61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291]);
+        const outerLowerSamples = sampleSplineRing([61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291]);
+
+        const id78 = addUniquePoint(landmarks[78].x, landmarks[78].y, 78, 'innerLip', 'innerCorner', landmarks[78].x, landmarks[78].y, { lipRegion: 'corner', lipDepth: 1.0 });
+        const id308 = addUniquePoint(landmarks[308].x, landmarks[308].y, 308, 'innerLip', 'innerCorner', landmarks[308].x, landmarks[308].y, { lipRegion: 'corner', lipDepth: 1.0 });
+        addUniquePoint(landmarks[61].x, landmarks[61].y, 61, 'outerLip', 'outerCorner', landmarks[61].x, landmarks[61].y, { lipRegion: 'corner', lipDepth: 0.0 });
+        addUniquePoint(landmarks[291].x, landmarks[291].y, 291, 'outerLip', 'outerCorner', landmarks[291].x, landmarks[291].y, { lipRegion: 'corner', lipDepth: 0.0 });
+
+        const interpRingAtX = (ringPts, targetX) => {
+          let best = ringPts[0];
+          let bestDist = Infinity;
+          for (const p of ringPts) {
+            const d = Math.abs(p.x - targetX);
+            if (d < bestDist) {
+              bestDist = d;
+              best = p;
+            }
+          }
+          return best;
+        };
+
+        const upperInnerIds = [];
+        for (let k = 1; k < innerUpperSamples.length - 1; k++) {
+          const uPt = innerUpperSamples[k];
+          const lPt = interpRingAtX(innerLowerSamples, uPt.x);
+          const ouPt = interpRingAtX(outerUpperSamples, uPt.x);
+          const gap = Math.max(0, lPt.y - uPt.y);
+          const needSlit = gap < 6.0 ? (6.0 - gap) * 0.5 : 0;
+          const upperVerm = Math.max(1, uPt.y - ouPt.y);
+          const upPad = Math.min(needSlit, upperVerm * 0.42);
+          const uid = addUniquePoint(uPt.x, uPt.y, uPt.mpIdx, 'innerLip', 'innerUpper', uPt.x, uPt.y - upPad, { lipRegion: 'upper', lipDepth: 1.0 });
+          upperInnerIds.push(uid);
+
+          // Mid-vermilion point prevents diagonal texture shearing on wide openings
+          if (upperVerm > 4.5) {
+            const mx = (uPt.x + ouPt.x) * 0.5;
+            const my = (uPt.y + ouPt.y) * 0.5;
+            addUniquePoint(mx, my, null, 'midLip', 'midUpper', mx, my - upPad * 0.35, { lipRegion: 'upper', lipDepth: 0.5 });
+          }
+        }
+
+        const lowerInnerIds = [];
+        for (let k = 1; k < innerLowerSamples.length - 1; k++) {
+          const lPt = innerLowerSamples[k];
+          const uPt = interpRingAtX(innerUpperSamples, lPt.x);
+          const olPt = interpRingAtX(outerLowerSamples, lPt.x);
+          const gap = Math.max(0, lPt.y - uPt.y);
+          const needSlit = gap < 6.0 ? (6.0 - gap) * 0.5 : 0;
+          const lowerVerm = Math.max(1, olPt.y - lPt.y);
+          const loPad = Math.min(needSlit, lowerVerm * 0.42);
+          const lid = addUniquePoint(lPt.x, lPt.y, lPt.mpIdx, 'innerLip', 'innerLower', lPt.x, lPt.y + loPad, { lipRegion: 'lower', lipDepth: 1.0 });
+          lowerInnerIds.push(lid);
+
+          if (lowerVerm > 4.5) {
+            const mx = (lPt.x + olPt.x) * 0.5;
+            const my = (lPt.y + olPt.y) * 0.5;
+            addUniquePoint(mx, my, null, 'midLip', 'midLower', mx, my + loPad * 0.35, { lipRegion: 'lower', lipDepth: 0.5 });
+          }
+        }
+
+        for (let k = 1; k < outerUpperSamples.length - 1; k++) {
+          const ouPt = outerUpperSamples[k];
+          addUniquePoint(ouPt.x, ouPt.y, ouPt.mpIdx, 'outerLip', 'outerUpper', ouPt.x, ouPt.y, { lipRegion: 'upper', lipDepth: 0.0 });
+        }
+        for (let k = 1; k < outerLowerSamples.length - 1; k++) {
+          const olPt = outerLowerSamples[k];
+          addUniquePoint(olPt.x, olPt.y, olPt.mpIdx, 'outerLip', 'outerLower', olPt.x, olPt.y, { lipRegion: 'lower', lipDepth: 0.0 });
+        }
+
+        const innerLoopIds = [id78, ...upperInnerIds, id308, ...lowerInnerIds.slice().reverse()];
+        lipMeshLoops = {
+          upperInnerIds: [id78, ...upperInnerIds, id308],
+          lowerInnerIds: [id78, ...lowerInnerIds, id308],
+          innerLoopIds,
+        };
+
+        // 4. Remaining facial landmarks by anatomical role
+        const addGroup = (indices, role) => {
+          for (const idx of indices) {
+            const pt = landmarks[idx];
+            if (pt) addUniquePoint(pt.x, pt.y, idx, role);
+          }
+        };
+
+        addGroup(IDX.leftEyeUpper, 'leftEyeUpper');
+        addGroup(IDX.leftEyeLower, 'leftEyeLower');
+        addGroup([33, 133], 'leftEyeCorner');
+        addGroup(IDX.leftEyeCrease, 'leftEyeCrease');
+        addGroup(IDX.rightEyeUpper, 'rightEyeUpper');
+        addGroup(IDX.rightEyeLower, 'rightEyeLower');
+        addGroup([362, 263], 'rightEyeCorner');
+        addGroup(IDX.rightEyeCrease, 'rightEyeCrease');
+        addGroup(IDX.leftBrow, 'leftBrow');
+        addGroup(IDX.rightBrow, 'rightBrow');
+        addGroup(IDX.noseBridge, 'anchor');
+        addGroup(IDX.perioralCheeks, 'perioral');
+        addGroup(IDX.jawOval, 'jaw');
+        addGroup(IDX.upperOval, 'upperHead');
+
+        // Triangulate using (triX, triY) slit-safe positions
+        const triInputPts = meshVertices.map((v) => ({ x: v.triX, y: v.triY }));
+        const rawTris = triangulateDelaunay(triInputPts, sourceW, sourceH);
+        const innerLipTriPoly = innerLoopIds.map((vid) => {
+          const v = meshVertices[vid];
+          return { x: v.triX, y: v.triY };
+        });
+        const innerLipSet = new Set(innerLoopIds);
+
+        meshTriangles = rawTris.map((t) => {
+          const va = meshVertices[t.a];
+          const vb = meshVertices[t.b];
+          const vc = meshVertices[t.c];
+          const cx = (va.triX + vb.triX + vc.triX) / 3;
+          const cy = (va.triY + vb.triY + vc.triY) / 3;
+          const allInnerLip = innerLipSet.has(t.a) && innerLipSet.has(t.b) && innerLipSet.has(t.c);
+          const zones = [va.zone, vb.zone, vc.zone];
+          const touchesUpper = zones.includes('innerUpper');
+          const touchesLower = zones.includes('innerLower');
+          const spansSlit = allInnerLip && touchesUpper && touchesLower;
+          const insideLipPoly = pointInPolygon(cx, cy, innerLipTriPoly);
+          return {
+            a: t.a,
+            b: t.b,
+            c: t.c,
+            isMouthInterior: spansSlit || (allInnerLip && insideLipPoly),
+          };
+        });
+
+        uploadWebGLMeshData();
+      }
+
+      // =========================================================================
+      // GPU WebGL Seamless Mesh Renderer
+      // =========================================================================
+      function ensureWebGLMeshRenderer() {
+        if (glState) return glState;
+        try {
+          glCanvas = document.createElement('canvas');
+          const gl = glCanvas.getContext('webgl', {
+            alpha: true,
+            antialias: true,
+            premultipliedAlpha: true,
+            preserveDrawingBuffer: true,
+          });
+          if (!gl) return null;
+
+          const compile = (type, src) => {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+              throw new Error(gl.getShaderInfoLog(sh) || 'Shader error');
+            }
+            return sh;
+          };
+
+          const vs = compile(
+            gl.VERTEX_SHADER,
+            `
+            attribute vec2 a_pos;
+            attribute vec2 a_uv;
+            uniform vec2 u_res;
+            varying vec2 v_uv;
+            void main() {
+              vec2 zeroToOne = a_pos / u_res;
+              vec2 clip = zeroToOne * 2.0 - 1.0;
+              gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+              v_uv = a_uv;
+            }
+            `
+          );
+          const fs = compile(
+            gl.FRAGMENT_SHADER,
+            `
+            precision highp float;
+            uniform sampler2D u_tex;
+            varying vec2 v_uv;
+            void main() {
+              gl_FragColor = texture2D(u_tex, v_uv);
+            }
+            `
+          );
+
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            throw new Error(gl.getProgramInfoLog(prog) || 'Program link error');
+          }
+
+          gl.useProgram(prog);
+          const posLoc = gl.getAttribLocation(prog, 'a_pos');
+          const uvLoc = gl.getAttribLocation(prog, 'a_uv');
+          const resLoc = gl.getUniformLocation(prog, 'u_res');
+          const texLoc = gl.getUniformLocation(prog, 'u_tex');
+
+          const posBuf = gl.createBuffer();
+          const uvBuf = gl.createBuffer();
+          const allIdxBuf = gl.createBuffer();
+          const openIdxBuf = gl.createBuffer();
+          const texture = gl.createTexture();
+
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+          glCtx = gl;
+          glState = {
+            gl,
+            prog,
+            posLoc,
+            uvLoc,
+            resLoc,
+            texLoc,
+            posBuf,
+            uvBuf,
+            allIdxBuf,
+            openIdxBuf,
+            texture,
+            allCount: 0,
+            openCount: 0,
+            posArray: null,
+            ready: false,
+          };
+          return glState;
+        } catch (err) {
+          console.warn('WebGL mesh fallback to 2D:', err);
+          glState = null;
+          return null;
+        }
+      }
+
+      function uploadWebGLMeshData() {
+        const st = ensureWebGLMeshRenderer();
+        const texSource = texCanvas || sourceCanvas;
+        if (!st || !texSource || meshVertices.length === 0 || meshTriangles.length === 0) return;
+
+        const { gl } = st;
+        if (glCanvas.width !== sourceW || glCanvas.height !== sourceH) {
+          glCanvas.width = sourceW;
+          glCanvas.height = sourceH;
+        }
+
+        const uvArray = new Float32Array(meshVertices.length * 2);
+        for (let i = 0; i < meshVertices.length; i++) {
+          uvArray[i * 2] = meshVertices[i].x / sourceW;
+          uvArray[i * 2 + 1] = meshVertices[i].y / sourceH;
+        }
+
+        const allIndices = [];
+        const openIndices = [];
+        for (let i = 0; i < meshTriangles.length; i++) {
+          const t = meshTriangles[i];
+          allIndices.push(t.a, t.b, t.c);
+          if (!t.isMouthInterior) openIndices.push(t.a, t.b, t.c);
+        }
+
+        st.allCount = allIndices.length;
+        st.openCount = openIndices.length;
+        st.posArray = new Float32Array(meshVertices.length * 2);
+
+        gl.useProgram(st.prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, st.uvBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, uvArray, gl.STATIC_DRAW);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, st.posBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, st.posArray.byteLength, gl.DYNAMIC_DRAW);
+
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, st.allIdxBuf);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(allIndices), gl.STATIC_DRAW);
+
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, st.openIdxBuf);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(openIndices), gl.STATIC_DRAW);
+
+        gl.bindTexture(gl.TEXTURE_2D, st.texture);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texSource);
+
+        st.ready = true;
+      }
+
+      function renderMeshWebGL(deformed, skipInterior) {
+        const st = glState;
+        if (!st || !st.ready || !st.posArray) return false;
+
+        const { gl, posArray } = st;
+        for (let i = 0; i < deformed.length; i++) {
+          posArray[i * 2] = deformed[i].x;
+          posArray[i * 2 + 1] = deformed[i].y;
+        }
+
+        gl.viewport(0, 0, sourceW, sourceH);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        gl.useProgram(st.prog);
+        gl.uniform2f(st.resLoc, sourceW, sourceH);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, st.texture);
+        gl.uniform1i(st.texLoc, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, st.posBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, posArray);
+        gl.enableVertexAttribArray(st.posLoc);
+        gl.vertexAttribPointer(st.posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, st.uvBuf);
+        gl.enableVertexAttribArray(st.uvLoc);
+        gl.vertexAttribPointer(st.uvLoc, 2, gl.FLOAT, false, 0, 0);
+
+        const count = skipInterior ? st.openCount : st.allCount;
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, skipInterior ? st.openIdxBuf : st.allIdxBuf);
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+        return true;
+      }
+
+      // =========================================================================
+      // Image Loading & Face Detection
+      // =========================================================================
+      async function loadPortraitFromImage(img) {
+        stageLoader.hidden = false;
+        loaderText.textContent = 'Carregando modelo facial e analisando retrato...';
+
+        // Normalize canvas dimensions (max side 900px, even dimensions for video codecs)
+        const maxSide = 900;
+        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        sourceW = Math.max(320, Math.round((img.naturalWidth * scale) / 2) * 2);
+        sourceH = Math.max(320, Math.round((img.naturalHeight * scale) / 2) * 2);
+
+        stageCanvas.width = sourceW;
+        stageCanvas.height = sourceH;
+
+        sourceCanvas = document.createElement('canvas');
+        sourceCanvas.width = sourceW;
+        sourceCanvas.height = sourceH;
+        const offCtx = sourceCanvas.getContext('2d');
+        offCtx.imageSmoothingEnabled = true;
+        offCtx.imageSmoothingQuality = 'high';
+        offCtx.drawImage(img, 0, 0, sourceW, sourceH);
+
+        // 2x super-sampled texture buffer eliminates visible pixel blocks when stretching lips
+        texScale = clamp(Math.min(2, 1800 / Math.max(sourceW, sourceH)), 1, 2);
+        texCanvas = document.createElement('canvas');
+        texCanvas.width = Math.round(sourceW * texScale);
+        texCanvas.height = Math.round(sourceH * texScale);
+        const texCtx = texCanvas.getContext('2d');
+        texCtx.imageSmoothingEnabled = true;
+        texCtx.imageSmoothingQuality = 'high';
+        texCtx.drawImage(img, 0, 0, texCanvas.width, texCanvas.height);
+
+        // Draw static portrait right away while MediaPipe initializes
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(sourceCanvas, 0, 0);
+        stageEmpty.hidden = true;
+        imageResolution.textContent = `${sourceW} × ${sourceH}`;
+
+        try {
+          const detector = await getFaceLandmarker();
+          loaderText.textContent = 'Mapeando olhos, sobrancelhas, boca e maxilar...';
+          const detection = await runWithoutTfliteInfoLogs(() => detector.detect(sourceCanvas));
+
+          if (!detection || !detection.faceLandmarks || detection.faceLandmarks.length === 0) {
+            landmarks = null;
+            meshTriangles = [];
+            landmarkStatus.textContent = 'Nenhum rosto detectado';
+            setFeedback(
+              photoFeedback,
+              'Não foi possível detectar um rosto nesta foto. Tente uma imagem frontal bem iluminada.',
+              'error'
+            );
+            enableControlsForFace(false);
+            stageLoader.hidden = true;
+            return;
+          }
+
+          buildFacialRig(detection.faceLandmarks[0]);
+          landmarkStatus.textContent = `${detection.faceLandmarks[0].length} pontos faciais · ${meshTriangles.length} triângulos`;
+          setFeedback(photoFeedback, 'Rosto mapeado com sucesso. Animação ativa em tempo real.', 'success');
+          enableControlsForFace(true);
+        } catch (err) {
+          console.error(err);
+          landmarkStatus.textContent = 'Erro na detecção facial';
+          setFeedback(
+            photoFeedback,
+            'Falha ao carregar o MediaPipe Face Landmarker. Verifique sua conexão e tente novamente.',
+            'error'
+          );
+          enableControlsForFace(false);
+        } finally {
+          stageLoader.hidden = true;
+        }
+      }
+
+      function enableControlsForFace(ready) {
+        toggleMeshBtn.disabled = !ready;
+        blinkNowBtn.disabled = !ready;
+        headerRecordBtn.disabled = !ready;
+        sidebarRecordBtn.disabled = !ready;
+        if (ready) {
+          recordFeedback.textContent = 'Pronto para gravar. O vídeo incluirá o áudio ativo no momento da gravação.';
+        }
+      }
+
+      function handlePhotoFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          setFeedback(photoFeedback, 'Selecione um arquivo de imagem válido (JPG, PNG ou WebP).', 'error');
+          return;
+        }
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          loadPortraitFromImage(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          setFeedback(photoFeedback, 'Não foi possível abrir esta imagem.', 'error');
+        };
+        img.src = url;
+      }
+
+      function loadDemoPortrait() {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => loadPortraitFromImage(img);
+        img.onerror = () => {
+          setFeedback(photoFeedback, 'Imagem demo indisponível. Carregue uma foto do seu dispositivo.', 'error');
+        };
+        img.src = SAMPLE_PORTRAIT_URL;
+      }
+
+      // =========================================================================
+      // Web Audio API (MP3/WAV File + Live Microphone) & Speech Formant Analysis
+      // =========================================================================
+      function ensureAudioGraph() {
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioCtx();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          analyser.smoothingTimeConstant = 0.14;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+          timeData = new Uint8Array(analyser.fftSize);
+          recordingDest = audioCtx.createMediaStreamDestination();
+        }
+        // Keep MediaStreamAudioDestinationNode clock continuously fed so MediaRecorder never drops the audio track
+        if (!recorderKeepAliveStarted && recordingDest) {
+          try {
+            const osc = audioCtx.createOscillator();
+            const silentGain = audioCtx.createGain();
+            osc.frequency.value = 24;
+            silentGain.gain.value = 0.00001;
+            osc.connect(silentGain);
+            silentGain.connect(recordingDest);
+            osc.start();
+            recorderKeepAliveStarted = true;
+          } catch {}
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function connectAudioFileGraph() {
+        ensureAudioGraph();
+        if (!mediaElSource) {
+          mediaElSource = audioCtx.createMediaElementSource(audioEl);
+        }
+        try {
+          mediaElSource.disconnect();
+        } catch {}
+
+        if (micSourceNode) {
+          try {
+            micSourceNode.disconnect();
+          } catch {}
+        }
+
+        mediaElSource.connect(analyser);
+        mediaElSource.connect(audioCtx.destination); // Hear playback
+        mediaElSource.connect(recordingDest); // Route to video recorder
+      }
+
+      function clearAudioSource() {
+        try {
+          audioEl.pause();
+        } catch {}
+        audioEl.removeAttribute('src');
+        if (audioObjectUrl) {
+          URL.revokeObjectURL(audioObjectUrl);
+          audioObjectUrl = '';
+        }
+        hasAudioFile = false;
+        decodedAudioTrack = null;
+        ttsVisemeTimeline = null;
+        prevAcousticEnv = 0;
+        updatePlayStateUI();
+      }
+
+      async function analyzeAudioForSync(blobOrFile) {
+        try {
+          ensureAudioGraph();
+          const arrayBuf = await blobOrFile.arrayBuffer();
+          const audioBuf = await audioCtx.decodeAudioData(arrayBuf);
+          const sr = audioBuf.sampleRate;
+          const totalSamples = audioBuf.length;
+          const chCount = Math.min(2, audioBuf.numberOfChannels);
+          const ch0 = audioBuf.getChannelData(0);
+          const ch1 = chCount > 1 ? audioBuf.getChannelData(1) : null;
+
+          const hopSec = 0.01; // 10ms (100 Hz resolution)
+          const hopSamples = Math.max(64, Math.round(sr * hopSec));
+          const frameCount = Math.max(1, Math.floor(totalSamples / hopSamples));
+
+          const rawRms = new Float32Array(frameCount);
+          const zcrArr = new Float32Array(frameCount);
+          const brightArr = new Float32Array(frameCount);
+
+          for (let f = 0; f < frameCount; f++) {
+            const start = f * hopSamples;
+            const end = Math.min(totalSamples, start + hopSamples);
+            const len = Math.max(1, end - start);
+            let sumSq = 0;
+            let diffSq = 0;
+            let crossings = 0;
+            let prevS = 0;
+
+            for (let i = start; i < end; i++) {
+              const s = ch1 ? (ch0[i] + ch1[i]) * 0.5 : ch0[i];
+              sumSq += s * s;
+              if (i > start) {
+                const d = s - prevS;
+                diffSq += d * d;
+                if ((s >= 0 && prevS < 0) || (s < 0 && prevS >= 0)) crossings++;
+              }
+              prevS = s;
+            }
+            const rms = Math.sqrt(sumSq / len);
+            rawRms[f] = rms;
+            zcrArr[f] = crossings / len;
+            brightArr[f] = rms > 0.004 ? Math.sqrt(diffSq / len) / (rms + 1e-4) : 0;
+          }
+
+          // Percentile floor & peak calibration across the clip
+          const sorted = Float32Array.from(rawRms).sort();
+          const floor = sorted[Math.floor(sorted.length * 0.12)] || 0;
+          const activeSamples = [];
+          const floorCutoff = Math.max(0.005, floor * 2.2);
+          for (let f = 0; f < frameCount; f++) {
+            if (rawRms[f] > floorCutoff) activeSamples.push(rawRms[f]);
+          }
+          activeSamples.sort((a, b) => a - b);
+          const clipPeak =
+            activeSamples.length > 4
+              ? activeSamples[Math.floor(activeSamples.length * 0.92)]
+              : Math.max(0.04, sorted[Math.floor(sorted.length * 0.95)] || 0.08);
+          const denom = Math.max(0.02, clipPeak - floor);
+
+          const env = new Float32Array(frameCount);
+          for (let f = 0; f < frameCount; f++) {
+            const norm = clamp((rawRms[f] - floor) / denom, 0, 1.3);
+            // Light 3-tap causal smoothing (preserves crisp syllable attacks)
+            const prev = f > 0 ? env[f - 1] : norm;
+            env[f] = prev * 0.28 + norm * 0.72;
+          }
+
+          // Detect spoken phrases separated by pauses >= 140ms (14 frames)
+          const activeMask = new Uint8Array(frameCount);
+          for (let f = 0; f < frameCount; f++) {
+            activeMask[f] = env[f] > 0.055 ? 1 : 0;
+          }
+          // Bridge brief stop-consonant closures <= 130ms inside words
+          let gapStart = -1;
+          for (let f = 0; f < frameCount; f++) {
+            if (activeMask[f] === 0) {
+              if (gapStart === -1) gapStart = f;
+            } else if (gapStart !== -1) {
+              if (gapStart > 0 && f - gapStart <= 13) {
+                for (let g = gapStart; g < f; g++) activeMask[g] = 1;
+              }
+              gapStart = -1;
+            }
+          }
+
+          const phrases = [];
+          let pStart = -1;
+          for (let f = 0; f <= frameCount; f++) {
+            const active = f < frameCount ? activeMask[f] === 1 : false;
+            if (active && pStart === -1) {
+              pStart = f;
+            } else if (!active && pStart !== -1) {
+              if (f - pStart >= 5) {
+                phrases.push({
+                  startFrame: pStart,
+                  endFrame: f - 1,
+                  startSec: pStart * hopSec,
+                  endSec: f * hopSec,
+                });
+              }
+              pStart = -1;
+            }
+          }
+
+          return {
+            duration: audioBuf.duration,
+            hopSec,
+            frameCount,
+            env,
+            zcr: zcrArr,
+            bright: brightArr,
+            phrases,
+          };
+        } catch (err) {
+          console.warn('Pre-decode sync fallback:', err);
+          return null;
+        }
+      }
+
+      function sampleTrackAtTime(track, timeSec) {
+        if (!track || !track.env.length) return null;
+        const idxFloat = clamp(timeSec / track.hopSec, 0, track.frameCount - 1);
+        const i0 = Math.floor(idxFloat);
+        const i1 = Math.min(track.frameCount - 1, i0 + 1);
+        const frac = idxFloat - i0;
+        const env = track.env[i0] * (1 - frac) + track.env[i1] * frac;
+        const zcr = track.zcr[i0] * (1 - frac) + track.zcr[i1] * frac;
+        const bright = track.bright[i0] * (1 - frac) + track.bright[i1] * frac;
+        const prevIdx = Math.max(0, i0 - 2);
+        const onset = Math.max(0, env - track.env[prevIdx]);
+        return { env, zcr, bright, onset };
+      }
+
+      function loadAudioUrlSafely(url) {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const cleanup = () => {
+            audioEl.removeEventListener('loadeddata', onLoaded);
+            audioEl.removeEventListener('canplay', onLoaded);
+            audioEl.removeEventListener('error', onError);
+          };
+          const onLoaded = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve();
+          };
+          const onError = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('Formato de áudio não suportado ou arquivo inválido.'));
+          };
+          audioEl.addEventListener('loadeddata', onLoaded, { once: true });
+          audioEl.addEventListener('canplay', onLoaded, { once: true });
+          audioEl.addEventListener('error', onError, { once: true });
+          audioEl.src = url;
+          audioEl.loop = loopAudioToggle.checked;
+          audioEl.load();
+          setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (audioEl.error || audioEl.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+              reject(new Error('Não foi possível carregar a fonte de áudio.'));
+            } else {
+              resolve();
+            }
+          }, 1500);
+        });
+      }
+
+      async function handleAudioFile(file) {
+        if (!file || file.size === 0) return;
+        ensureAudioGraph();
+        const prevUrl = audioObjectUrl;
+        const nextUrl = URL.createObjectURL(file);
+
+        try {
+          const [decoded] = await Promise.all([
+            analyzeAudioForSync(file),
+            loadAudioUrlSafely(nextUrl),
+          ]);
+          if (prevUrl) URL.revokeObjectURL(prevUrl);
+          audioObjectUrl = nextUrl;
+          hasAudioFile = true;
+          decodedAudioTrack = decoded;
+          ttsVisemeTimeline = null;
+          lastGeneratedTtsKey = '';
+          speechPeakEnv = 0.22;
+          prevAcousticEnv = 0;
+
+          audioFileNameEl.textContent = file.name;
+          transportBar.hidden = false;
+          switchAudioTab('file');
+          connectAudioFileGraph();
+
+          audioEl.play().then(updatePlayStateUI).catch(() => updatePlayStateUI());
+        } catch (err) {
+          URL.revokeObjectURL(nextUrl);
+          clearAudioSource();
+          audioFileNameEl.textContent = 'Arquivo inválido';
+          audioStatus.textContent = 'Formato de áudio não suportado';
+          setFeedback(
+            recordFeedback,
+            err instanceof Error ? err.message : 'Formato de áudio não suportado pelo navegador.',
+            'error'
+          );
+        }
+      }
+
+      function updatePlayStateUI() {
+        const playing = !audioEl.paused && !audioEl.ended;
+        playIcon.hidden = playing;
+        pauseIcon.hidden = !playing;
+        playPauseBtn.setAttribute('aria-label', playing ? 'Pausar áudio' : 'Reproduzir áudio');
+        if (activeAudioMode === 'file' || activeAudioMode === 'tts') {
+          audioStatus.textContent = hasAudioFile
+            ? playing
+              ? `Falando · ${audioFileNameEl.textContent}`
+              : 'Áudio pausado'
+            : 'Sem áudio ativo';
+        }
+      }
+
+      let ttsGender = 'male';
+
+      function setTtsGender(gender) {
+        ttsGender = gender === 'female' ? 'female' : 'male';
+        ttsGenderMale.setAttribute('aria-checked', String(ttsGender === 'male'));
+        ttsGenderFemale.setAttribute('aria-checked', String(ttsGender === 'female'));
+
+        const labels =
+          ttsGender === 'male'
+            ? {
+                '14': '14 anos · Garoto',
+                '17': '17 anos · Jovem',
+                '25': '25 anos · Jovem adulto',
+                '40': '40 anos · Adulto',
+                '65': '65 anos · Idoso',
+              }
+            : {
+                '14': '14 anos · Garota',
+                '17': '17 anos · Jovem',
+                '25': '25 anos · Jovem adulta',
+                '40': '40 anos · Adulta',
+                '65': '65 anos · Idosa',
+              };
+
+        for (const opt of ttsVoiceSelect.options) {
+          if (labels[opt.value]) opt.textContent = labels[opt.value];
+        }
+      }
+
+      function getCurrentTtsKey() {
+        return `${ttsTextInput.value.trim()}|${ttsVoiceSelect.value}|${ttsGender}|${currentEmotion}`;
+      }
+
+      async function generateAndSpeakTts(autoPlayArg = true) {
+        const shouldAutoPlay = typeof autoPlayArg === 'boolean' ? autoPlayArg : true;
+        const text = ttsTextInput.value.trim();
+        if (!text) {
+          setFeedback(ttsFeedback, 'Digite um texto para gerar a voz.', 'error');
+          ttsTextInput.focus();
+          return false;
+        }
+        if (isGeneratingTts) return false;
+
+        // Resume Web Audio synchronously inside the user click gesture before async fetch
+        ensureAudioGraph();
+        speechPeakEnv = 0.22;
+
+        const ageId = ttsVoiceSelect.value;
+        const genderText = ttsGender === 'male' ? 'Homem' : 'Mulher';
+        const ageLabel = ttsVoiceSelect.options[ttsVoiceSelect.selectedIndex]?.text || ageId;
+        const voiceLabel = `${genderText} · ${ageLabel}`;
+        const synthKey = getCurrentTtsKey();
+
+        isGeneratingTts = true;
+        ttsSpeakBtn.disabled = true;
+        ttsSpeakLabel.textContent = 'Gerando voz...';
+        setFeedback(ttsFeedback, `Sintetizando voz (${voiceLabel})...`);
+
+        try {
+          const response = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, ageId, gender: ttsGender, emotion: currentEmotion }),
+          });
+
+          if (!response.ok) {
+            let errMsg = 'Não foi possível gerar a voz.';
+            try {
+              const errJson = await response.json();
+              if (errJson?.error) errMsg = errJson.error;
+            } catch {}
+            throw new Error(errMsg);
+          }
+
+          const contentType = response.headers.get('content-type') || '';
+          const wavBlob = await response.blob();
+          if (!contentType.includes('audio') || wavBlob.size <= 44) {
+            throw new Error('O áudio retornado está vazio ou em formato inválido.');
+          }
+
+          const prevUrl = audioObjectUrl;
+          const nextUrl = URL.createObjectURL(wavBlob);
+
+          try {
+            const [decoded] = await Promise.all([
+              analyzeAudioForSync(wavBlob),
+              loadAudioUrlSafely(nextUrl),
+            ]);
+            if (prevUrl) URL.revokeObjectURL(prevUrl);
+            audioObjectUrl = nextUrl;
+            decodedAudioTrack = decoded;
+          } catch (loadErr) {
+            URL.revokeObjectURL(nextUrl);
+            clearAudioSource();
+            throw loadErr;
+          }
+
+          hasAudioFile = true;
+          lastGeneratedTtsKey = synthKey;
+          prevAcousticEnv = 0;
+          ttsVisemeTimeline = buildVisemeTimeline(text, decodedAudioTrack);
+
+          audioFileNameEl.textContent = `Voz: ${voiceLabel}`;
+          transportBar.hidden = false;
+          switchAudioTab('tts');
+          connectAudioFileGraph();
+
+          if (shouldAutoPlay) {
+            try {
+              await audioEl.play();
+              updatePlayStateUI();
+              setFeedback(ttsFeedback, `Reproduzindo com a voz "${voiceLabel}".`, 'success');
+            } catch (playErr) {
+              updatePlayStateUI();
+              if (playErr instanceof DOMException && playErr.name === 'NotAllowedError') {
+                setFeedback(ttsFeedback, `Voz "${voiceLabel}" pronta. Clique em Reproduzir para ouvir.`, 'success');
+              } else {
+                throw playErr;
+              }
+            }
+          } else {
+            updatePlayStateUI();
+            setFeedback(ttsFeedback, `Voz "${voiceLabel}" pronta para gravação.`, 'success');
+          }
+          return true;
+        } catch (err) {
+          console.error(err);
+          setFeedback(ttsFeedback, err instanceof Error ? err.message : 'Erro ao gerar voz.', 'error');
+          return false;
+        } finally {
+          isGeneratingTts = false;
+          ttsSpeakBtn.disabled = false;
+          ttsSpeakLabel.textContent = 'Gerar voz e falar';
+        }
+      }
+
+      async function toggleMicrophone() {
+        if (micActive) {
+          stopMicrophone();
+          return;
+        }
+        try {
+          ensureAudioGraph();
+          if (!audioEl.paused) {
+            audioEl.pause();
+            updatePlayStateUI();
+          }
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+            },
+          });
+          micSourceNode = audioCtx.createMediaStreamSource(micStream);
+          micSourceNode.connect(analyser);
+          micSourceNode.connect(recordingDest); // Do NOT connect to audioCtx.destination (no feedback)
+          micActive = true;
+          micBtnLabel.textContent = 'Desativar microfone';
+          micToggleBtn.classList.remove('btn-secondary');
+          micToggleBtn.classList.add('btn-record');
+          setFeedback(micFeedback, 'Microfone ativo em tempo real. Fale normalmente.', 'success');
+          audioStatus.textContent = 'Microfone ativo';
+        } catch (err) {
+          console.error(err);
+          setFeedback(
+            micFeedback,
+            'Permissão de microfone negada ou indisponível neste navegador.',
+            'error'
+          );
+        }
+      }
+
+      function stopMicrophone() {
+        if (micSourceNode) {
+          try {
+            micSourceNode.disconnect();
+          } catch {}
+          micSourceNode = null;
+        }
+        if (micStream) {
+          micStream.getTracks().forEach((t) => t.stop());
+          micStream = null;
+        }
+        micActive = false;
+        micBtnLabel.textContent = 'Ativar microfone';
+        micToggleBtn.classList.remove('btn-record');
+        micToggleBtn.classList.add('btn-secondary');
+        setFeedback(micFeedback, 'O áudio do microfone não retorna aos alto-falantes para evitar microfonia.');
+        if (activeAudioMode === 'mic') {
+          audioStatus.textContent = 'Microfone desligado';
+        }
+      }
+
+      function switchAudioTab(mode) {
+        activeAudioMode = mode;
+        const isTts = mode === 'tts';
+        const isFile = mode === 'file';
+        const isMic = mode === 'mic';
+
+        tabTts.setAttribute('aria-selected', String(isTts));
+        tabAudioFile.setAttribute('aria-selected', String(isFile));
+        tabMic.setAttribute('aria-selected', String(isMic));
+
+        ttsPane.hidden = !isTts;
+        audioFilePane.hidden = !isFile;
+        sharedPlayer.hidden = isMic;
+        micPane.hidden = !isMic;
+
+        if (!isMic) {
+          if (micActive) stopMicrophone();
+          if (hasAudioFile) connectAudioFileGraph();
+          updatePlayStateUI();
+        } else {
+          if (!audioEl.paused) {
+            audioEl.pause();
+            updatePlayStateUI();
+          }
+          audioStatus.textContent = micActive ? 'Microfone ativo' : 'Microfone desligado';
+        }
+      }
+
+      // =========================================================================
+      // 12-Viseme Reference Library (matched to phonetic articulation chart)
+      // =========================================================================
+      const VISEMES = {
+        REST:    { label: 'Repouso', jawOpen: 0, lipOpen: 0, width: 0, upperLipCurl: 0, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0, lowerTeethVis: 0, tongueHeight: -0.25 },
+        AEI:     { label: 'A, E, I', jawOpen: 1.06, lipOpen: 1.12, width: 0.14, upperLipCurl: 0.28, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.96, lowerTeethVis: 0.78, tongueHeight: -0.18 },
+        AEI_MID: { label: 'A, E, I', jawOpen: 0.68, lipOpen: 0.72, width: 0.18, upperLipCurl: 0.25, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.94, lowerTeethVis: 0.74, tongueHeight: -0.08 },
+        L:       { label: 'L', jawOpen: 0.62, lipOpen: 0.64, width: 0.04, upperLipCurl: 0.2, lowerLipTuck: 0, pucker: 0.05, upperTeethVis: 0.88, lowerTeethVis: 0.65, tongueHeight: 0.86 },
+        QW:      { label: 'Q, W', jawOpen: 0.3, lipOpen: 0.28, width: -0.36, upperLipCurl: 0.05, lowerLipTuck: 0, pucker: 0.96, upperTeethVis: 0.08, lowerTeethVis: 0.06, tongueHeight: -0.25 },
+        TH:      { label: 'TH', jawOpen: 0.3, lipOpen: 0.32, width: 0.1, upperLipCurl: 0.16, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.86, lowerTeethVis: 0.56, tongueHeight: 0.44 },
+        N:       { label: 'N', jawOpen: 0.28, lipOpen: 0.28, width: 0.12, upperLipCurl: 0.14, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.88, lowerTeethVis: 0.62, tongueHeight: 0.22 },
+        CDGK:    { label: 'C, D, G, K, R, S, T, Z', jawOpen: 0.26, lipOpen: 0.32, width: 0.22, upperLipCurl: 0.26, lowerLipTuck: 0, pucker: 0, upperTeethVis: 1.0, lowerTeethVis: 0.94, tongueHeight: 0.06 },
+        BMP:     { label: 'B, M, P', jawOpen: 0.02, lipOpen: -0.08, width: -0.03, upperLipCurl: -0.1, lowerLipTuck: 0.24, pucker: 0.14, upperTeethVis: 0, lowerTeethVis: 0, tongueHeight: -0.3 },
+        FV:      { label: 'F, V', jawOpen: 0.16, lipOpen: 0.14, width: 0.05, upperLipCurl: 0.36, lowerLipTuck: 0.92, pucker: 0, upperTeethVis: 0.98, lowerTeethVis: 0, tongueHeight: -0.25 },
+        EE:      { label: 'EE', jawOpen: 0.3, lipOpen: 0.38, width: 0.28, upperLipCurl: 0.28, lowerLipTuck: 0, pucker: 0, upperTeethVis: 1.0, lowerTeethVis: 0.9, tongueHeight: 0.02 },
+        O:       { label: 'O', jawOpen: 0.9, lipOpen: 0.92, width: -0.24, upperLipCurl: 0.16, lowerLipTuck: 0, pucker: 0.72, upperTeethVis: 0.46, lowerTeethVis: 0.36, tongueHeight: -0.22 },
+        U:       { label: 'U', jawOpen: 0.38, lipOpen: 0.36, width: -0.34, upperLipCurl: 0.08, lowerLipTuck: 0, pucker: 0.92, upperTeethVis: 0.14, lowerTeethVis: 0.08, tongueHeight: -0.22 },
+        CHSH:    { label: 'CH, J, SH', jawOpen: 0.38, lipOpen: 0.42, width: -0.12, upperLipCurl: 0.22, lowerLipTuck: 0, pucker: 0.52, upperTeethVis: 0.92, lowerTeethVis: 0.8, tongueHeight: 0.14 },
+      };
+
+      function tokenizePortugueseClause(clause) {
+        const clean = clause
+          .toLowerCase()
+          .replace(/[\u2018\u2019']/g, '');
+
+        const tokens = [];
+        let i = 0;
+        while (i < clean.length) {
+          const rest = clean.slice(i);
+          const two = rest.slice(0, 2);
+          const ch = clean[i];
+          const prevCh = i > 0 ? clean[i - 1] : ' ';
+          const nextCh = i + 1 < clean.length ? clean[i + 1] : ' ';
+
+          const twoNorm = two.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const chNorm = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const nextNorm = nextCh.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const isStressed = /[áàâãéêíóôõú]/i.test(ch);
+          const vBoost = isStressed ? 1.22 : 1.0;
+
+          // Portuguese nasal diphthongs: -ão / -õe / -ãe
+          if (rest.startsWith('ão')) {
+            tokens.push({ viseme: 'AEI', dur: 1.15 });
+            tokens.push({ viseme: 'U', dur: 0.85 });
+            tokens.push({ viseme: 'N', dur: 0.45 });
+            i += 2;
+            continue;
+          }
+          if (rest.startsWith('õe') || rest.startsWith('ãe')) {
+            tokens.push({ viseme: ch === 'õ' ? 'O' : 'AEI', dur: 1.05 });
+            tokens.push({ viseme: 'EE', dur: 0.8 });
+            tokens.push({ viseme: 'N', dur: 0.45 });
+            i += 2;
+            continue;
+          }
+
+          if (twoNorm === 'ch' || twoNorm === 'sh') {
+            tokens.push({ viseme: 'CHSH', dur: 0.95 });
+            i += 2;
+          } else if (twoNorm === 'lh') {
+            tokens.push({ viseme: 'L', dur: 0.85 });
+            i += 2;
+          } else if (twoNorm === 'nh') {
+            tokens.push({ viseme: 'N', dur: 0.85 });
+            i += 2;
+          } else if (twoNorm === 'th') {
+            tokens.push({ viseme: 'TH', dur: 0.85 });
+            i += 2;
+          } else if (twoNorm === 'qu' || twoNorm === 'gu') {
+            const third = clean[i + 2] ? clean[i + 2].normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '';
+            if (third === 'e' || third === 'i') {
+              tokens.push({ viseme: 'CDGK', dur: 0.72 });
+            } else {
+              tokens.push({ viseme: 'QW', dur: 0.92 });
+            }
+            i += 2;
+          } else if (twoNorm === 'rr' || twoNorm === 'ss' || twoNorm === 'sc' || twoNorm === 'xc') {
+            tokens.push({ viseme: 'CDGK', dur: 0.9 });
+            i += 2;
+          } else if (chNorm === 'a') {
+            tokens.push({ viseme: 'AEI', dur: 1.6 * vBoost });
+            i++;
+          } else if (chNorm === 'e') {
+            // Unstressed word-final 'e' in PT-BR sounds close to 'i' (EE); open 'é' opens like A
+            const wordEnd = nextCh === ' ' || nextCh === undefined || !/[a-zà-ü]/i.test(nextCh);
+            const wordStart = prevCh === ' ' || !/[a-zà-ü]/i.test(prevCh);
+            if (wordEnd && !wordStart && !isStressed) {
+              tokens.push({ viseme: 'EE', dur: 1.05 });
+            } else if (ch === 'é') {
+              tokens.push({ viseme: 'AEI', dur: 1.45 });
+            } else {
+              tokens.push({ viseme: 'AEI_MID', dur: 1.3 * vBoost });
+            }
+            i++;
+          } else if (chNorm === 'i' || chNorm === 'y') {
+            tokens.push({ viseme: 'EE', dur: 1.25 * vBoost });
+            i++;
+          } else if (chNorm === 'o') {
+            const wordEnd = nextCh === ' ' || !/[a-zà-ü]/i.test(nextCh);
+            const wordStart = prevCh === ' ' || !/[a-zà-ü]/i.test(prevCh);
+            if (wordEnd && !wordStart && !isStressed) {
+              tokens.push({ viseme: 'U', dur: 1.05 });
+            } else {
+              tokens.push({ viseme: 'O', dur: 1.45 * vBoost });
+            }
+            i++;
+          } else if (chNorm === 'u') {
+            tokens.push({ viseme: 'U', dur: 1.3 * vBoost });
+            i++;
+          } else if (chNorm === 'w') {
+            tokens.push({ viseme: 'QW', dur: 0.95 });
+            i++;
+          } else if (chNorm === 'b' || chNorm === 'm' || chNorm === 'p') {
+            // Crisp bilabial closure (except coda 'm' before space/consonant which nasalizes prior vowel)
+            const isCodaM = chNorm === 'm' && (!/[aeiouáéíóúâêôãõ]/i.test(nextCh));
+            tokens.push({ viseme: isCodaM ? 'N' : 'BMP', dur: isCodaM ? 0.55 : 0.72 });
+            i++;
+          } else if (chNorm === 'f' || chNorm === 'v') {
+            tokens.push({ viseme: 'FV', dur: 0.85 });
+            i++;
+          } else if (chNorm === 'l') {
+            // PT-BR coda 'l' (e.g. Brasil, alto) sounds like /w/ -> U
+            const isCodaL = !/[aeiouáéíóúâêôãõh]/i.test(nextCh);
+            tokens.push({ viseme: isCodaL ? 'U' : 'L', dur: isCodaL ? 0.85 : 0.78 });
+            i++;
+          } else if (chNorm === 'n') {
+            tokens.push({ viseme: 'N', dur: 0.72 });
+            i++;
+          } else if (chNorm === 'g' && (nextNorm === 'e' || nextNorm === 'i')) {
+            tokens.push({ viseme: 'CHSH', dur: 0.85 });
+            i++;
+          } else if (chNorm === 'j' || chNorm === 'x') {
+            tokens.push({ viseme: 'CHSH', dur: 0.88 });
+            i++;
+          } else if ('cdgkqrstzç'.includes(chNorm)) {
+            tokens.push({ viseme: 'CDGK', dur: 0.72 });
+            i++;
+          } else if (ch === ' ') {
+            // Brief inter-word coarticulation dip without stalling energy mapping
+            tokens.push({ viseme: 'REST', dur: 0.14 });
+            i++;
+          } else {
+            i++;
+          }
+        }
+        return tokens;
+      }
+
+      function mapTokensToEnergyWindow(tokens, track, startFrame, endFrame) {
+        if (!tokens.length || !track || endFrame < startFrame) return [];
+        const hop = track.hopSec;
+        const len = endFrame - startFrame + 1;
+        const cumEnergy = new Float64Array(len + 1);
+        for (let i = 0; i < len; i++) {
+          const e = track.env[startFrame + i] || 0;
+          // Energy weighting pauses progress in silences while advancing smoothly across syllables
+          const weight = e > 0.045 ? Math.pow(e, 0.7) + 0.08 : 0.012;
+          cumEnergy[i + 1] = cumEnergy[i] + weight;
+        }
+        const totalEnergy = Math.max(1e-5, cumEnergy[len]);
+        const totalTokenDur = Math.max(1e-5, tokens.reduce((s, t) => s + t.dur, 0));
+
+        const findSecForFraction = (frac) => {
+          const targetE = clamp(frac, 0, 1) * totalEnergy;
+          let lo = 0;
+          let hi = len;
+          while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (cumEnergy[mid] < targetE) lo = mid + 1;
+            else hi = mid;
+          }
+          const idx = clamp(lo, 0, len);
+          let secOffset = idx;
+          if (idx > 0 && cumEnergy[idx] > cumEnergy[idx - 1]) {
+            const sub = (targetE - cumEnergy[idx - 1]) / (cumEnergy[idx] - cumEnergy[idx - 1]);
+            secOffset = idx - 1 + clamp(sub, 0, 1);
+          }
+          return (startFrame + secOffset) * hop;
+        };
+
+        const out = [];
+        let acc = 0;
+        for (let i = 0; i < tokens.length; i++) {
+          const t = tokens[i];
+          const startSec = findSecForFraction(acc / totalTokenDur);
+          acc += t.dur;
+          const endSec = Math.max(startSec + 0.008, findSecForFraction(acc / totalTokenDur));
+          out.push({ startSec, endSec, viseme: t.viseme });
+        }
+        return out;
+      }
+
+      function buildVisemeTimeline(rawText, track = null) {
+        const clauseTexts = rawText
+          .split(/[,;.!?\n:]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        if (clauseTexts.length === 0) return null;
+
+        // Acoustic phrase-aligned timeline when pre-decoded AudioBuffer is available
+        if (track && track.phrases && track.phrases.length > 0) {
+          const segments = [];
+          const phrases = track.phrases;
+
+          if (phrases[0].startSec > 0.01) {
+            segments.push({ startSec: 0, endSec: phrases[0].startSec, viseme: 'REST' });
+          }
+
+          if (clauseTexts.length === phrases.length) {
+            // 1-to-1 clause to spoken acoustic phrase alignment
+            for (let p = 0; p < phrases.length; p++) {
+              const tokens = tokenizePortugueseClause(clauseTexts[p]);
+              if (tokens.length > 0) {
+                segments.push(
+                  ...mapTokensToEnergyWindow(tokens, track, phrases[p].startFrame, phrases[p].endFrame)
+                );
+              }
+              if (p < phrases.length - 1) {
+                segments.push({
+                  startSec: phrases[p].endSec,
+                  endSec: phrases[p + 1].startSec,
+                  viseme: 'REST',
+                });
+              }
+            }
+          } else {
+            // Map all tokens across concatenated active spoken frames so silence gaps stay silent
+            const activeFrames = [];
+            for (const ph of phrases) {
+              for (let f = ph.startFrame; f <= ph.endFrame; f++) {
+                activeFrames.push(f);
+              }
+            }
+            const allTokens = [];
+            for (let c = 0; c < clauseTexts.length; c++) {
+              allTokens.push(...tokenizePortugueseClause(clauseTexts[c]));
+              if (c < clauseTexts.length - 1) {
+                allTokens.push({ viseme: 'REST', dur: 0.4 });
+              }
+            }
+            if (allTokens.length > 0 && activeFrames.length > 0) {
+              const hop = track.hopSec;
+              const n = activeFrames.length;
+              const cumE = new Float64Array(n + 1);
+              for (let i = 0; i < n; i++) {
+                const e = track.env[activeFrames[i]] || 0;
+                cumE[i + 1] = cumE[i] + (e > 0.045 ? Math.pow(e, 0.72) + 0.08 : 0.015);
+              }
+              const totalE = Math.max(1e-5, cumE[n]);
+              const totalDur = Math.max(1e-5, allTokens.reduce((s, t) => s + t.dur, 0));
+
+              const secAtFrac = (frac) => {
+                const target = clamp(frac, 0, 1) * totalE;
+                let lo = 0;
+                let hi = n;
+                while (lo < hi) {
+                  const mid = (lo + hi) >> 1;
+                  if (cumE[mid] < target) lo = mid + 1;
+                  else hi = mid;
+                }
+                const idx = clamp(lo, 0, n - 1);
+                return activeFrames[idx] * hop;
+              };
+
+              let acc = 0;
+              for (let i = 0; i < allTokens.length; i++) {
+                const t = allTokens[i];
+                const startSec = secAtFrac(acc / totalDur);
+                acc += t.dur;
+                const endSec = Math.max(startSec + 0.008, secAtFrac(acc / totalDur));
+                segments.push({ startSec, endSec, viseme: t.viseme });
+              }
+            }
+          }
+
+          const lastPhrase = phrases[phrases.length - 1];
+          if (lastPhrase.endSec < track.duration) {
+            segments.push({ startSec: lastPhrase.endSec, endSec: track.duration, viseme: 'REST' });
+          }
+
+          if (segments.length > 0) {
+            return { alignedSeconds: true, segments };
+          }
+        }
+
+        // Normalized fallback if AudioBuffer decoding was unavailable
+        const fallbackTokens = [];
+        for (let c = 0; c < clauseTexts.length; c++) {
+          fallbackTokens.push(...tokenizePortugueseClause(clauseTexts[c]));
+          if (c < clauseTexts.length - 1) {
+            fallbackTokens.push({ viseme: 'REST', dur: 1.8 });
+          }
+        }
+        if (fallbackTokens.length === 0) return null;
+        const total = fallbackTokens.reduce((sum, t) => sum + t.dur, 0);
+        let acc = 0;
+        return {
+          alignedSeconds: false,
+          segments: fallbackTokens.map((t) => {
+            const start = acc / total;
+            acc += t.dur;
+            return { start, end: acc / total, viseme: t.viseme };
+          }),
+        };
+      }
+
+      function getTargetVisemeFromTimeline(currentTimeSec, durationSec) {
+        if (!ttsVisemeTimeline || !ttsVisemeTimeline.segments || ttsVisemeTimeline.segments.length === 0) {
+          return VISEMES.AEI;
+        }
+        const segs = ttsVisemeTimeline.segments;
+        let idx = segs.length - 1;
+        let segPos = 0;
+
+        if (ttsVisemeTimeline.alignedSeconds) {
+          // Binary search exact second segment
+          let lo = 0;
+          let hi = segs.length - 1;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (currentTimeSec < segs[mid].startSec) hi = mid - 1;
+            else if (currentTimeSec > segs[mid].endSec) lo = mid + 1;
+            else {
+              idx = mid;
+              break;
+            }
+          }
+          if (lo > hi) idx = clamp(lo, 0, segs.length - 1);
+          const curSeg = segs[idx];
+          const segLen = Math.max(0.005, curSeg.endSec - curSeg.startSec);
+          segPos = clamp((currentTimeSec - curSeg.startSec) / segLen, 0, 1);
+        } else {
+          const progress = durationSec > 0 ? currentTimeSec / durationSec : 0;
+          const mapped = clamp((progress - 0.03) / 0.93, 0, 1);
+          for (let i = 0; i < segs.length; i++) {
+            if (mapped <= segs[i].end) {
+              idx = i;
+              break;
+            }
+          }
+          const curSeg = segs[idx];
+          const segLen = Math.max(0.001, curSeg.end - curSeg.start);
+          segPos = clamp((mapped - curSeg.start) / segLen, 0, 1);
+        }
+
+        const curSeg = segs[idx];
+        const curV = VISEMES[curSeg.viseme] || VISEMES.AEI;
+        const nextSeg = segs[Math.min(segs.length - 1, idx + 1)];
+        const nextV = VISEMES[nextSeg.viseme] || curV;
+
+        // Crisp coarticulation overlap in the final 38% of each phoneme segment
+        const nextWeight = curSeg.viseme === 'REST' ? 0 : smoothstep(0.62, 1.0, segPos) * 0.36;
+        const curWeight = 1 - nextWeight;
+
+        return {
+          label: curV.label,
+          jawOpen: curV.jawOpen * curWeight + nextV.jawOpen * nextWeight,
+          lipOpen: curV.lipOpen * curWeight + nextV.lipOpen * nextWeight,
+          width: curV.width * curWeight + nextV.width * nextWeight,
+          upperLipCurl: curV.upperLipCurl * curWeight + nextV.upperLipCurl * nextWeight,
+          lowerLipTuck: curV.lowerLipTuck * curWeight + nextV.lowerLipTuck * nextWeight,
+          pucker: curV.pucker * curWeight + nextV.pucker * nextWeight,
+          upperTeethVis: curV.upperTeethVis * curWeight + nextV.upperTeethVis * nextWeight,
+          lowerTeethVis: curV.lowerTeethVis * curWeight + nextV.lowerTeethVis * nextWeight,
+          tongueHeight: curV.tongueHeight * curWeight + nextV.tongueHeight * nextWeight,
+        };
+      }
+
+      function classifySpectralViseme(f1, f2, f3, sib, zcr, energy, energyDelta, nowMs) {
+        if (energy < 0.055) {
+          lastSpectralLabel = 'REST';
+          return VISEMES.REST;
+        }
+
+        // Sharp consonant-to-vowel onset rebound -> brief bilabial or alveolar closure pop
+        if (energyDelta > 0.17 && prevAcousticEnv < 0.16 && zcr < 0.14) {
+          lastSpectralLabel = 'BMP';
+          lastSpectralHoldUntil = nowMs + 55;
+          return VISEMES.BMP;
+        }
+
+        const totalF = Math.max(1e-4, f1 + f2 + f3 + sib);
+        const rF1 = f1 / totalF;
+        const rF2 = f2 / totalF;
+        const rF3 = f3 / totalF;
+        const rSib = sib / totalF;
+
+        let candidate = VISEMES.AEI;
+        if (zcr > 0.21 || (rSib > 0.3 && rF1 < 0.28)) {
+          candidate = zcr > 0.3 || sib > f2 * 1.15 ? VISEMES.CDGK : rF2 > 0.24 ? VISEMES.CHSH : VISEMES.FV;
+        } else if (rF3 > 0.25 && rF2 > rF1 * 1.05) {
+          candidate = VISEMES.EE;
+        } else if (rF1 > 0.44 && rF2 < 0.34) {
+          candidate = VISEMES.O;
+        } else if (rF1 > 0.36 && rF2 < 0.24 && energy < 0.45) {
+          candidate = VISEMES.U;
+        } else if (rF2 > 0.34 && rSib > 0.12) {
+          candidate = VISEMES.CHSH;
+        } else if (rF1 > 0.32 || energy > 0.3) {
+          candidate = VISEMES.AEI;
+        } else {
+          candidate = VISEMES.N;
+        }
+
+        // Brief 48ms hysteresis prevents rapid formant flicker on noisy audio/mic
+        if (candidate.label !== lastSpectralLabel && nowMs < lastSpectralHoldUntil) {
+          return Object.values(VISEMES).find((v) => v.label === lastSpectralLabel) || candidate;
+        }
+        if (candidate.label !== lastSpectralLabel) {
+          lastSpectralLabel = candidate.label;
+          lastSpectralHoldUntil = nowMs + 48;
+        }
+        return candidate;
+      }
+
+      function stepSpring(key, targetVal, omega, minVal, maxVal, dtSec) {
+        const safeTarget = clamp(Number.isFinite(targetVal) ? targetVal : 0, minVal, maxVal);
+        let x = Number.isFinite(visemeState[key]) ? visemeState[key] : safeTarget;
+        let v = Number.isFinite(visemeVel[key]) ? visemeVel[key] : 0;
+        const dt = clamp(dtSec, 0.001, 0.05);
+        const w = clamp(omega, 4, 40);
+        const exp = Math.exp(-w * dt);
+        const diff = x - safeTarget;
+        const temp = (v + w * diff) * dt;
+        const nextV = (v - w * temp) * exp;
+        const nextX = safeTarget + (diff + temp) * exp;
+        visemeVel[key] = Number.isFinite(nextV) ? clamp(nextV, -25, 25) : 0;
+        visemeState[key] = Number.isFinite(nextX) ? clamp(nextX, minVal, maxVal) : safeTarget;
+      }
+
+      function blendVisemeState(target, energyFactor, dtMs = 16.6) {
+        const dtSec = clamp(dtMs * 0.001, 0.004, 0.05);
+        const safeEnergy = Number.isFinite(energyFactor) ? energyFactor : 0;
+        const gain = clamp(safeEnergy * mouthGain, 0, 1.85);
+
+        const isPause = gain < 0.05 || !target;
+        const effTarget = isPause ? VISEMES.REST : target;
+        const activeScale = isPause ? 0 : clamp(0.2 + gain * 1.04, 0.2, 1.85);
+
+        // Unconditionally stable closed-form critically damped springs (zero overshoot/divergence at any FPS)
+        const lipOmega = isPause || effTarget.lipOpen <= 0 ? 29 : 24;
+        const shapeOmega = 20;
+
+        stepSpring('jawOpen', effTarget.jawOpen * activeScale, lipOmega, 0, 2.0, dtSec);
+        stepSpring('lipOpen', effTarget.lipOpen * activeScale, lipOmega, -0.2, 2.1, dtSec);
+        stepSpring('width', effTarget.width * clamp(activeScale, 0, 1.35), shapeOmega, -0.75, 0.75, dtSec);
+        stepSpring('upperLipCurl', effTarget.upperLipCurl * clamp(activeScale, 0, 1.45), shapeOmega, -0.4, 0.9, dtSec);
+        stepSpring('lowerLipTuck', effTarget.lowerLipTuck * clamp(activeScale, 0, 1.3), 22, -0.2, 1.25, dtSec);
+        stepSpring('pucker', effTarget.pucker * clamp(activeScale, 0, 1.35), shapeOmega, -0.2, 1.25, dtSec);
+        stepSpring('upperTeethVis', effTarget.upperTeethVis * Math.min(1, activeScale * 1.1), 22, 0, 1.1, dtSec);
+        stepSpring('lowerTeethVis', effTarget.lowerTeethVis * Math.min(1, activeScale * 1.1), 22, 0, 1.1, dtSec);
+        stepSpring('tongueHeight', effTarget.tongueHeight, 17, -0.5, 1.0, dtSec);
+
+        visemeState.label = isPause ? 'Repouso' : effTarget.label;
+      }
+
+      function sampleVoiceFeatures(dtMs = 16.6) {
+        const nowMs = performance.now();
+        const audioPlaying =
+          (activeAudioMode === 'file' || activeAudioMode === 'tts') && hasAudioFile && !audioEl.paused;
+        if (audioPlaying && audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+
+        const isListening =
+          analyser &&
+          audioCtx &&
+          audioCtx.state === 'running' &&
+          (audioPlaying || (activeAudioMode === 'mic' && micActive));
+
+        if (!isListening) {
+          prevAcousticEnv = 0;
+          voiceSmooth = lerp(voiceSmooth, 0, 0.28);
+          speechEnergySlow = lerp(speechEnergySlow, 0, 0.14);
+          mouthOpen = lerp(mouthOpen, 0, 0.3);
+          mouthSpread = lerp(mouthSpread, 0, 0.25);
+          jawDrop = lerp(jawDrop, 0, 0.3);
+          browLift = lerp(browLift, 0, 0.14);
+          blendVisemeState(VISEMES.REST, 0, dtMs);
+          smileCurrent = lerp(smileCurrent, smileTarget, 0.08);
+          browBiasCurrent = lerp(browBiasCurrent, browBiasTarget, 0.08);
+          voiceMeterFill.style.width = `${Math.round(voiceSmooth * 100)}%`;
+          voiceDbLabel.textContent = `${Math.round(voiceSmooth * 100)}%`;
+          visemeStatus.textContent = 'Boca: Repouso';
+          return;
+        }
+
+        analyser.getByteFrequencyData(freqData);
+        analyser.getByteTimeDomainData(timeData);
+
+        // Compute instant RMS amplitude & Zero-Crossing Rate from time domain
+        let sumSq = 0;
+        let crossings = 0;
+        let prevNorm = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const norm = (timeData[i] - 128) / 128;
+          sumSq += norm * norm;
+          if (i > 0 && ((norm >= 0 && prevNorm < 0) || (norm < 0 && prevNorm >= 0))) {
+            crossings++;
+          }
+          prevNorm = norm;
+        }
+        const rms = Math.sqrt(sumSq / timeData.length);
+        const liveZcr = crossings / Math.max(1, timeData.length - 1);
+
+        // 4-Band Formant & Sibilance Analyzer (F1 starts at 270Hz to exclude male/deep F0 pitch)
+        const binHz = audioCtx.sampleRate / analyser.fftSize;
+        const bandAvg = (hzMin, hzMax) => {
+          const a = Math.max(1, Math.floor(hzMin / binHz));
+          const b = Math.min(freqData.length - 1, Math.max(a, Math.floor(hzMax / binHz)));
+          let sum = 0;
+          for (let i = a; i <= b; i++) sum += freqData[i];
+          return sum / ((b - a + 1) * 255);
+        };
+
+        const f1Energy = bandAvg(270, 820);
+        const f2Energy = bandAvg(850, 2450);
+        const f3Energy = bandAvg(2450, 4000);
+        const sibEnergy = bandAvg(4200, 8600);
+
+        let syllableAmp = 0;
+        let combinedZcr = liveZcr;
+        let lookTimeSec = audioEl.currentTime || 0;
+        let trackSample = null;
+
+        if (audioPlaying && decodedAudioTrack) {
+          // +36ms anticipatory lip coarticulation lookahead synced directly to audio clock
+          const safeDur = Number.isFinite(decodedAudioTrack.duration) ? decodedAudioTrack.duration : 0;
+          lookTimeSec = clamp((audioEl.currentTime || 0) + 0.036, 0, safeDur);
+          trackSample = sampleTrackAtTime(decodedAudioTrack, lookTimeSec);
+          const liveNorm = clamp(rms * 3.3, 0, 1.35);
+          const envMixed = Math.max(0, trackSample ? trackSample.env * 0.72 + liveNorm * 0.28 : liveNorm);
+          syllableAmp = envMixed < 0.045 ? 0 : clamp(Math.pow(envMixed, 0.72), 0, 1.32);
+          combinedZcr = trackSample ? trackSample.zcr * 0.65 + liveZcr * 0.35 : liveZcr;
+        } else {
+          // Live microphone or non-decoded stream: adaptive noise-floor & fast peak recovery
+          const rawEnergy = Math.max(rms * 2.95, f1Energy * 1.15 + f2Energy * 0.92 + sibEnergy * 0.45);
+          if (rawEnergy < micNoiseFloor * 1.8) {
+            micNoiseFloor = lerp(micNoiseFloor, rawEnergy, 0.08);
+          } else {
+            micNoiseFloor = lerp(micNoiseFloor, Math.min(micNoiseFloor, rawEnergy), 0.01);
+          }
+          const floor = clamp(micNoiseFloor * 1.35 + 0.012, 0.014, 0.08);
+          speechPeakEnv = Math.max(floor + 0.08, Math.max(rawEnergy * 1.05, speechPeakEnv * 0.986));
+          const gated = clamp((rawEnergy - floor) / Math.max(0.08, speechPeakEnv - floor), 0, 1.28);
+          syllableAmp = gated < 0.045 ? 0 : Math.pow(Math.max(0, gated), 0.72);
+        }
+        if (!Number.isFinite(syllableAmp)) syllableAmp = 0;
+
+        const energyDelta = syllableAmp - prevAcousticEnv;
+
+        // Select viseme target: acoustic-aligned PT-BR timeline + real-time spectral sharpening
+        let targetViseme;
+        if (activeAudioMode === 'tts' && ttsVisemeTimeline && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+          if (syllableAmp < 0.055) {
+            targetViseme = VISEMES.REST;
+          } else {
+            targetViseme = getTargetVisemeFromTimeline(lookTimeSec, audioEl.duration);
+            // Acoustic sibilant override when crisp S/CH frication arrives slightly early/late
+            if (combinedZcr > 0.26 && sibEnergy > f1Energy * 1.2 && targetViseme.pucker < 0.3) {
+              targetViseme = {
+                ...targetViseme,
+                lipOpen: Math.min(targetViseme.lipOpen, VISEMES.CDGK.lipOpen),
+                jawOpen: Math.min(targetViseme.jawOpen, VISEMES.CDGK.jawOpen),
+                width: lerp(targetViseme.width, VISEMES.CDGK.width, 0.65),
+                upperTeethVis: Math.max(targetViseme.upperTeethVis, 0.92),
+                lowerTeethVis: Math.max(targetViseme.lowerTeethVis, 0.84),
+              };
+            }
+          }
+        } else {
+          targetViseme = classifySpectralViseme(
+            f1Energy,
+            f2Energy,
+            f3Energy,
+            sibEnergy,
+            combinedZcr,
+            syllableAmp,
+            energyDelta,
+            nowMs
+          );
+        }
+
+        prevAcousticEnv = syllableAmp;
+        blendVisemeState(targetViseme, syllableAmp, dtMs);
+
+        // Synchronize scalar envelopes for jaw/head/brows
+        mouthOpen = Math.max(0, visemeState.lipOpen);
+        mouthSpread = visemeState.width;
+        jawDrop = visemeState.jawOpen;
+
+        const meterVal = clamp(syllableAmp, 0, 1);
+        voiceSmooth = lerp(voiceSmooth, meterVal, 0.38);
+        speechEnergySlow = lerp(speechEnergySlow, meterVal, 0.14);
+
+        const targetBrow = clamp((syllableAmp - 0.22) * 0.82, 0, 1);
+        browLift = lerp(browLift, targetBrow, 0.15);
+        smileCurrent = lerp(smileCurrent, smileTarget, 0.08);
+        browBiasCurrent = lerp(browBiasCurrent, browBiasTarget, 0.08);
+
+        const pct = Math.round(clamp(voiceSmooth, 0, 1) * 100);
+        voiceMeterFill.style.width = `${pct}%`;
+        voiceDbLabel.textContent = `${pct}%`;
+        visemeStatus.textContent = `Boca: ${visemeState.label || 'Repouso'}`;
+      }
+
+      // =========================================================================
+      // Organic Blinking System (2–5s randomized intervals, asymmetric curve)
+      // =========================================================================
+      function triggerBlink(allowDouble = false) {
+        if (blinkState !== 'idle') return;
+        blinkState = 'closing';
+        blinkTimer = 0;
+        if (allowDouble && Math.random() < 0.14) {
+          doubleBlinkQueued = true;
+        }
+      }
+
+      function updateBlink(dtMs, now) {
+        if (blinkState === 'idle') {
+          blinkAmount = 0;
+          if (autoBlinkEnabled && now >= nextBlinkAt) {
+            triggerBlink(true);
+          }
+          return;
+        }
+
+        blinkTimer += dtMs;
+        if (blinkState === 'closing') {
+          const dur = 75;
+          const t = clamp(blinkTimer / dur, 0, 1);
+          blinkAmount = t * t * (3 - 2 * t);
+          if (t >= 1) {
+            blinkState = 'hold';
+            blinkTimer = 0;
+          }
+        } else if (blinkState === 'hold') {
+          blinkAmount = 1;
+          if (blinkTimer >= 24) {
+            blinkState = 'opening';
+            blinkTimer = 0;
+          }
+        } else if (blinkState === 'opening') {
+          const dur = 140;
+          const t = clamp(blinkTimer / dur, 0, 1);
+          // Slightly slower, gentler ease-out opening
+          blinkAmount = 1 - (1 - Math.pow(1 - t, 2.2));
+          if (t >= 1) {
+            blinkAmount = 0;
+            blinkState = 'idle';
+            if (doubleBlinkQueued) {
+              doubleBlinkQueued = false;
+              nextBlinkAt = now + 180;
+            } else {
+              nextBlinkAt = now + 2000 + Math.random() * 3000; // 2 to 5 seconds
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // Vertex Deformation & Piecewise-Affine Triangle Mesh Renderer
+      // =========================================================================
+      function computeDeformedVertices(now) {
+        const s = faceMetrics.faceHeight;
+        const io = faceMetrics.interOcular;
+        const mw = faceMetrics.mouthWidth;
+        const chinY = faceMetrics.chinY || landmarks[152].y;
+        const pivotX = faceMetrics.faceCenterX;
+        const pivotY = chinY + s * 0.26;
+
+        // 1. Deep, clearly visible chest & shoulder breathing wave + fluid neck-pivoted head motion
+        const sec = now * 0.001;
+        const rawBreath = 0.5 - 0.5 * Math.cos(sec * 1.85 - 0.35 * Math.sin(sec * 1.85));
+        const breathDepth = 0.85 + 0.15 * Math.sin(sec * 0.72);
+        const breathEffort = clamp(rawBreath * breathDepth + speechEnergySlow * 0.18, 0, 1.25);
+        const chestRiseY = -(breathEffort - 0.15) * s * 0.062 * breathGain;
+        const chestExpandX = (breathEffort - 0.15) * s * 0.026 * breathGain;
+        const headBreathLiftY = chestRiseY * 0.32;
+
+        // Smooth side-to-side head sway, tilt (roll) and continuous 3D yaw (idle + conversational emphasis)
+        const idleSideWave = 0.68 * Math.sin(sec * 0.88) + 0.32 * Math.sin(sec * 0.43 + 1.4);
+        const speechSideWave = Math.sin(sec * 1.68 + 0.35) * speechEnergySlow;
+        const sideFactor = (idleSideWave * (1.0 + speechEnergySlow * 0.65) + speechSideWave * 0.72) * breathGain;
+
+        const headRoll = sideFactor * 0.052 + Math.sin(sec * 0.58 + 2.1) * 0.014 * breathGain;
+        const headSwayX = sideFactor * s * 0.02;
+        const yawWave =
+          (0.65 * Math.sin(sec * 0.76 + 0.45) + 0.35 * Math.sin(sec * 1.48 - 0.2) * speechEnergySlow) * breathGain;
+        const headYawPx = yawWave * s * 0.022;
+
+        const idleNodY = Math.sin(sec * 0.64 + 0.7) * s * 0.006 * breathGain;
+        const speechNodY =
+          (speechEnergySlow * 0.013 * s + Math.sin(sec * 2.85) * 0.01 * s * speechEnergySlow) * breathGain;
+        const headPitchY = headBreathLiftY + idleNodY + speechNodY;
+
+        const openPx = visemeState.lipOpen * s * 0.184;
+        const jawPx = visemeState.jawOpen * s * 0.154;
+        const spreadPx = visemeState.width * mw * 0.26;
+        const puckerPx = visemeState.pucker * mw * 0.22;
+        const upperCurlPx = visemeState.upperLipCurl * s * 0.032;
+        const lowerTuckPx = visemeState.lowerLipTuck * s * 0.028;
+        const browPx = browLift * s * 0.018 + browBiasCurrent * s * 0.022;
+        const smileCornerLift = smileCurrent * s * 0.024;
+        const smileCornerWiden = smileCurrent * mw * 0.055;
+
+        const leftUpperY = landmarks[159].y;
+        const leftLowerY = landmarks[145].y;
+        const rightUpperY = landmarks[386].y;
+        const rightLowerY = landmarks[374].y;
+        const noseTipY = landmarks[1] ? landmarks[1].y : faceMetrics.faceCenterY;
+
+        const upperLipSet = new Set(IDX.upperLipAll);
+        const lowerLipSet = new Set(IDX.lowerLipAll);
+        const lipCornerSet = new Set(IDX.lipCorners);
+        const safetyBandX = Math.max(20, io * 0.36);
+
+        const deformed = new Array(meshVertices.length);
+
+        for (let i = 0; i < meshVertices.length; i++) {
+          const v = meshVertices[i];
+          let dx = 0;
+          let dy = 0;
+
+          // 1. Unified Thorax/Shoulder breathing + Neck-pivoted head sway, roll & unpinned forehead
+          if (v.role !== 'boundary') {
+            const distX = Math.min(v.x, sourceW - v.x);
+            const distY = Math.min(v.y, sourceH - v.y);
+            const safetyX = smoothstep(2, safetyBandX, distX);
+            const safetyY = smoothstep(-2, 10, distY);
+
+            let wHead = 0;
+            let wThorax = 0;
+            let zDepth = 0;
+
+            if (v.role === 'thorax') {
+              const horzChest = Math.exp(-Math.pow((v.x - pivotX) / (io * 4.2 + 1e-5), 2) * 0.42);
+              const vertChest = smoothstep(chinY + s * 0.02, chinY + s * 0.2, v.y);
+              wThorax = vertChest * lerp(0.68, 1.0, horzChest);
+              wHead =
+                smoothstep(chinY + s * 0.28, chinY + s * 0.04, v.y) *
+                Math.exp(-Math.pow((v.x - pivotX) / (io * 1.4 + 1e-5), 2)) *
+                0.35;
+            } else if (v.role === 'neck') {
+              const neckT = clamp((v.y - chinY) / Math.max(12, s * 0.3), 0, 1);
+              wHead = lerp(0.88, 0.25, neckT);
+              wThorax = lerp(0.32, 0.96, neckT);
+              zDepth = (1 - neckT) * 0.18 * Math.exp(-Math.pow((v.x - pivotX) / (io * 0.9 + 1e-5), 2));
+              // Gentle submental neck cushion when jaw drops wide open
+              const underChinMask = Math.exp(-Math.pow((v.x - faceMetrics.mouthCenterX) / (io * 0.95 + 1e-5), 2));
+              dy += jawPx * 0.3 * (1 - neckT) * underChinMask * safetyY;
+            } else if (v.role === 'headHalo') {
+              wHead = v.y < chinY + s * 0.08 ? 0.38 : 0.12;
+              wThorax = v.y > chinY + s * 0.12 ? 0.55 : 0;
+            } else if (v.role === 'headRing') {
+              if (v.y <= chinY) {
+                wHead = 0.9;
+              } else {
+                const belowT = smoothstep(chinY, chinY + s * 0.25, v.y);
+                wHead = lerp(0.9, 0.32, belowT);
+                wThorax = belowT * 0.72;
+              }
+            } else {
+              wHead = 1.0;
+              if (v.role === 'jaw') {
+                wThorax = smoothstep(chinY - s * 0.08, chinY + s * 0.02, v.y) * 0.2;
+              }
+              const dxNorm = (v.x - pivotX) / (io * 1.45 + 1e-5);
+              const radialFace = Math.pow(clamp(1 - dxNorm * dxNorm, 0, 1), 1.12);
+              const dyNorm = (v.y - noseTipY) / (s * 0.78 + 1e-5);
+              const vertDome = clamp(1 - dyNorm * dyNorm * 0.45, 0.48, 1.0);
+              const noseBoost = v.role === 'anchor' && Math.abs(v.y - noseTipY) < s * 0.22 ? 0.22 : 0;
+              zDepth = clamp(radialFace * vertDome * 0.72 + noseBoost * radialFace, 0, 1.0);
+            }
+
+            if (wHead > 0.001) {
+              const rx = v.x - pivotX;
+              const ry = v.y - pivotY;
+              const effAngle = headRoll * wHead;
+              const cosA = Math.cos(effAngle);
+              const sinA = Math.sin(effAngle);
+              const rotDx = rx * (cosA - 1) - ry * sinA;
+              const rotDy = rx * sinA + ry * (cosA - 1);
+              dx += (rotDx + (headSwayX + headYawPx * zDepth) * wHead) * safetyX;
+              dy += (rotDy + headPitchY * wHead) * safetyY;
+            }
+
+            if (wThorax > 0.001) {
+              const chestDxNorm = clamp((v.x - pivotX) / (io * 2.4 + 1e-5), -1.5, 1.5);
+              dx += chestDxNorm * chestExpandX * wThorax * safetyX;
+              // Allow full upward chest lift right down to bottom suit border without choking
+              const chestVertSafety = chestRiseY <= 0 ? smoothstep(-6, 8, sourceH - v.y) : safetyY;
+              dy += chestRiseY * wThorax * chestVertSafety;
+            }
+          }
+
+          // 2. Eyelid blinking (upper lid descends ~82%, lower lid rises ~18%)
+          if (blinkAmount > 0.001) {
+            if (v.role === 'leftEyeUpper') {
+              const targetY = lerp(v.y, leftLowerY, 0.82);
+              dy += (targetY - v.y) * blinkAmount;
+            } else if (v.role === 'leftEyeLower') {
+              const targetY = lerp(v.y, leftUpperY, 0.18);
+              dy += (targetY - v.y) * blinkAmount;
+            } else if (v.role === 'leftEyeCrease') {
+              dy += (leftLowerY - leftUpperY) * 0.25 * blinkAmount;
+            } else if (v.role === 'rightEyeUpper') {
+              const targetY = lerp(v.y, rightLowerY, 0.82);
+              dy += (targetY - v.y) * blinkAmount;
+            } else if (v.role === 'rightEyeLower') {
+              const targetY = lerp(v.y, rightUpperY, 0.18);
+              dy += (targetY - v.y) * blinkAmount;
+            } else if (v.role === 'rightEyeCrease') {
+              dy += (rightLowerY - rightUpperY) * 0.25 * blinkAmount;
+            }
+          } else if (smileCurrent > 0.05) {
+            // Subtle Duchenne lower-lid cheek lift when smiling
+            if (v.role === 'leftEyeLower' || v.role === 'rightEyeLower') {
+              dy -= smileCurrent * s * 0.0065;
+            }
+          }
+
+          // 3. Eyebrows lift/settle with speech emphasis and expression
+          if (v.role === 'leftBrow' || v.role === 'rightBrow') {
+            dy -= browPx;
+            dy += blinkAmount * s * 0.004;
+          }
+
+          // 4. 12-Viseme Mouth, Perioral Cheeks & Jaw articulation + smile expression
+          if (v.role === 'innerLip' || v.role === 'midLip' || v.role === 'outerLip') {
+            const relX = (v.x - faceMetrics.mouthCenterX) / (mw * 0.5 + 1e-5);
+            const absRelX = Math.abs(relX);
+            const centerWeight = Math.max(0.22, 1 - absRelX * 0.56);
+            const innerBlend = typeof v.lipDepth === 'number' ? v.lipDepth : v.role === 'innerLip' ? 1 : 0;
+            const region =
+              v.lipRegion ||
+              (lipCornerSet.has(v.mpIdx) ? 'corner' : upperLipSet.has(v.mpIdx) ? 'upper' : 'lower');
+
+            // Corner widening (EE, CDGK) vs puckering inward (O, U, Q, W)
+            const cornerPull = relX * (spreadPx + smileCornerWiden - puckerPx * 0.62);
+            dx += cornerPull * lerp(1.0, 0.9, innerBlend);
+            dy -= Math.pow(absRelX, 1.45) * smileCornerLift;
+
+            // Round out mid-lip ring vertically when puckering (O, U, Q, W)
+            const puckerFlare = visemeState.pucker * s * 0.014 * centerWeight;
+
+            if (region === 'corner') {
+              dy += Math.max(0, openPx) * 0.18;
+            } else if (region === 'upper') {
+              // Real human upper lip lifts gently (~22% of opening) + natural curl on A/E/I/F/V
+              const innerMul = lerp(0.9, 1.1, innerBlend);
+              dy -= (openPx * 0.22 + upperCurlPx * 0.9 + puckerFlare) * centerWeight * innerMul;
+            } else if (region === 'lower') {
+              // Lower lip carries ~84% of the opening with jaw hinge; inner tucks softly on F/V
+              const tuckMul = lerp(0.7, 1.15, innerBlend);
+              const dropMul = lerp(0.94, 1.04, innerBlend);
+              dy += (openPx * 0.84 * dropMul + puckerFlare * 1.15 - lowerTuckPx * tuckMul) * centerWeight;
+            }
+          } else if (v.role === 'perioral') {
+            // Smooth continuous 2D elastic deformation field across philtrum, cheeks, nasolabial folds & chin
+            const mouthX = faceMetrics.mouthCenterX;
+            const mouthY = faceMetrics.mouthCenterY;
+            const noseBaseY = landmarks[2] ? landmarks[2].y : mouthY - s * 0.08;
+            const relX = clamp((v.x - mouthX) / (mw * 1.18 + 1e-5), -1, 1);
+            const horizFalloff = Math.pow(Math.max(0, 1 - Math.abs(v.x - mouthX) / (mw * 1.48 + 1e-5)), 1.12);
+
+            if (v.y < mouthY) {
+              const upT = clamp((mouthY - v.y) / Math.max(8, mouthY - noseBaseY), 0, 1);
+              const upW = Math.pow(1 - upT, 1.35) * horizFalloff;
+              dy -= (openPx * 0.14 + upperCurlPx * 0.42) * upW;
+              dy -= Math.pow(Math.abs(relX), 1.15) * smileCornerLift * 0.52 * (1 - upT * 0.6);
+              dx += relX * (spreadPx * 0.3 + smileCornerWiden * 0.46 - puckerPx * 0.26) * (1 - upT * 0.65);
+            } else {
+              const downT = clamp((v.y - mouthY) / Math.max(10, chinY - mouthY), 0, 1.15);
+              const lipToJawDrop = lerp(openPx * 0.8, jawPx * 0.96, smoothstep(0.05, 0.55, downT));
+              const dropMask = Math.pow(horizFalloff, 0.85);
+              const tuckNearLip = lowerTuckPx * 0.34 * Math.max(0, 1 - downT * 2.4) * horizFalloff;
+              dy += lipToJawDrop * dropMask - tuckNearLip;
+              dx += relX * (spreadPx * 0.26 + smileCornerWiden * 0.38 - puckerPx * 0.28) * Math.max(0, 1 - downT * 0.55);
+            }
+          } else if (v.role === 'jaw') {
+            // Chin center drops most; jaw corners taper smoothly toward ears
+            const relX = clamp(Math.abs(v.x - faceMetrics.mouthCenterX) / (io * 1.45), 0, 1);
+            const jawWeight = Math.pow(1 - relX, 1.25);
+            dy += jawPx * jawWeight;
+            dx += Math.sign(v.x - faceMetrics.mouthCenterX) * (spreadPx - puckerPx * 0.35) * 0.16 * (1 - jawWeight);
+          }
+
+          if (!Number.isFinite(dx) || !Number.isFinite(dy)) {
+            dx = 0;
+            dy = 0;
+          }
+          const outX = v.role === 'boundary' ? v.x : clamp(v.x + dx, -18, sourceW + 18);
+          const outY = v.role === 'boundary' ? v.y : clamp(v.y + dy, -18, sourceH + 18);
+          deformed[i] = { x: outX, y: outY };
+        }
+
+        return deformed;
+      }
+
+      function drawTexturedTriangle(s0, s1, s2, d0, d1, d2) {
+        if (
+          !Number.isFinite(d0.x) || !Number.isFinite(d0.y) ||
+          !Number.isFinite(d1.x) || !Number.isFinite(d1.y) ||
+          !Number.isFinite(d2.x) || !Number.isFinite(d2.y)
+        ) {
+          return;
+        }
+        // Compute affine transform from source triangle to destination triangle
+        const denom = s0.x * (s1.y - s2.y) + s1.x * (s2.y - s0.y) + s2.x * (s0.y - s1.y);
+        if (Math.abs(denom) < 1e-6) return;
+
+        const a = (d0.x * (s1.y - s2.y) + d1.x * (s2.y - s0.y) + d2.x * (s0.y - s1.y)) / denom;
+        const b = (d0.y * (s1.y - s2.y) + d1.y * (s2.y - s0.y) + d2.y * (s0.y - s1.y)) / denom;
+        const c = (d0.x * (s2.x - s1.x) + d1.x * (s0.x - s2.x) + d2.x * (s1.x - s0.x)) / denom;
+        const d = (d0.y * (s2.x - s1.x) + d1.y * (s0.x - s2.x) + d2.y * (s1.x - s0.x)) / denom;
+        const e =
+          (d0.x * (s1.x * s2.y - s2.x * s1.y) +
+            d1.x * (s2.x * s0.y - s0.x * s2.y) +
+            d2.x * (s0.x * s1.y - s1.x * s0.y)) /
+          denom;
+        const f =
+          (d0.y * (s1.x * s2.y - s2.x * s1.y) +
+            d1.y * (s2.x * s0.y - s0.x * s2.y) +
+            d2.y * (s0.x * s1.y - s1.x * s0.y)) /
+          denom;
+
+        // Expand clip polygon 0.30px from centroid to seal seams without overlapping triangle borders
+        const cx = (d0.x + d1.x + d2.x) / 3;
+        const cy = (d0.y + d1.y + d2.y) / 3;
+        const pad = (pt) => {
+          const vx = pt.x - cx;
+          const vy = pt.y - cy;
+          const len = Math.hypot(vx, vy) || 1;
+          return { x: pt.x + (vx / len) * 0.3, y: pt.y + (vy / len) * 0.3 };
+        };
+        const p0 = pad(d0);
+        const p1 = pad(d1);
+        const p2 = pad(d2);
+
+        const tex = texCanvas || sourceCanvas;
+        const invTex = texCanvas ? 1 / texScale : 1;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.closePath();
+        ctx.clip();
+
+        ctx.setTransform(a * invTex, b * invTex, c * invTex, d * invTex, e, f);
+        ctx.drawImage(tex, 0, 0);
+        ctx.restore();
+      }
+
+      function traceSmoothClosedLoop(pts) {
+        const n = pts.length;
+        if (n < 3) return;
+        const firstMidX = (pts[n - 1].x + pts[0].x) * 0.5;
+        const firstMidY = (pts[n - 1].y + pts[0].y) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(firstMidX, firstMidY);
+        for (let i = 0; i < n; i++) {
+          const next = pts[(i + 1) % n];
+          const midX = (pts[i].x + next.x) * 0.5;
+          const midY = (pts[i].y + next.y) * 0.5;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+        }
+        ctx.closePath();
+      }
+
+      function drawTeethArch(cx, baseY, archWidth, toothHeight, isUpper, lit) {
+        // 3D cylindrical tooth arch with scalloped gingiva papillae & warm enamel translucency
+        const toothWidths = [0.08, 0.115, 0.145, 0.16, 0.16, 0.145, 0.115, 0.08];
+        const totalW = archWidth * 0.84;
+        let curX = cx - totalW * 0.5;
+
+        const lipWarm = faceMetrics.upperLipColor || { r: 165, g: 105, b: 95 };
+        const warmR = Math.round(lerp(228, lipWarm.r + 74, 0.14) * lit);
+        const warmG = Math.round(lerp(220, lipWarm.g + 88, 0.12) * lit);
+        const warmB = Math.round(lerp(205, lipWarm.b + 84, 0.1) * lit);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(18, 4, 6, 0.4)';
+        ctx.shadowBlur = 1.6;
+
+        for (let t = 0; t < toothWidths.length; t++) {
+          const w = totalW * toothWidths[t];
+          const centerDist = Math.abs(t - 3.5) / 3.5;
+          const curveY = centerDist * centerDist * toothHeight * (isUpper ? -0.22 : 0.2);
+          const h = toothHeight * (1 - centerDist * 0.22);
+          const gapPad = 0.45;
+          const x0 = curX + gapPad;
+          const x1 = curX + w - gapPad;
+          const midX = (x0 + x1) * 0.5;
+          const yTop = isUpper ? baseY + curveY - h * 0.08 : baseY + curveY;
+          const yBot = isUpper ? yTop + h : yTop + h * 0.84;
+
+          const cornerFalloff = Math.pow(Math.cos(centerDist * Math.PI * 0.42), 1.48);
+          const rowMul = isUpper ? 1.0 : 0.72;
+          const shade = cornerFalloff * rowMul;
+
+          // 1. Scalloped pink gingiva gum collar hugging tooth neck
+          if (isUpper) {
+            ctx.fillStyle = `rgba(${Math.round(lipWarm.r * 0.62 * cornerFalloff)}, ${Math.round(lipWarm.g * 0.42 * cornerFalloff)}, ${Math.round(lipWarm.b * 0.45 * cornerFalloff)}, ${0.78 * cornerFalloff})`;
+            ctx.beginPath();
+            ctx.moveTo(curX, yTop - h * 0.35);
+            ctx.lineTo(curX + w, yTop - h * 0.35);
+            ctx.lineTo(curX + w, yTop + h * 0.22);
+            ctx.quadraticCurveTo(midX, yTop - h * 0.06, curX, yTop + h * 0.22);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // 2. Vertical enamel & dentin gradient
+          const grad = ctx.createLinearGradient(0, yTop, 0, yBot);
+          if (isUpper) {
+            grad.addColorStop(0, `rgba(${Math.round(warmR * 0.46 * shade)}, ${Math.round(warmG * 0.36 * shade)}, ${Math.round(warmB * 0.35 * shade)}, ${0.9 * cornerFalloff})`);
+            grad.addColorStop(0.28, `rgba(${Math.round(warmR * 0.92 * shade)}, ${Math.round(warmG * 0.89 * shade)}, ${Math.round(warmB * 0.84 * shade)}, ${0.96 * cornerFalloff})`);
+            grad.addColorStop(0.84, `rgba(${Math.round(warmR * 0.9 * shade)}, ${Math.round(warmG * 0.88 * shade)}, ${Math.round(warmB * 0.86 * shade)}, ${0.95 * cornerFalloff})`);
+            grad.addColorStop(1, `rgba(${Math.round(warmR * 0.74 * shade)}, ${Math.round(warmG * 0.73 * shade)}, ${Math.round(warmB * 0.72 * shade)}, ${0.88 * cornerFalloff})`);
+          } else {
+            grad.addColorStop(0, `rgba(${Math.round(warmR * 0.86 * shade)}, ${Math.round(warmG * 0.83 * shade)}, ${Math.round(warmB * 0.81 * shade)}, ${0.92 * cornerFalloff})`);
+            grad.addColorStop(0.65, `rgba(${Math.round(warmR * 0.72 * shade)}, ${Math.round(warmG * 0.68 * shade)}, ${Math.round(warmB * 0.65 * shade)}, ${0.88 * cornerFalloff})`);
+            grad.addColorStop(1, `rgba(${Math.round(warmR * 0.4 * shade)}, ${Math.round(warmG * 0.32 * shade)}, ${Math.round(warmB * 0.32 * shade)}, ${0.85 * cornerFalloff})`);
+          }
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          if (isUpper) {
+            ctx.moveTo(x0, yTop + h * 0.1);
+            ctx.quadraticCurveTo(midX, yTop - h * 0.14, x1, yTop + h * 0.1);
+            ctx.lineTo(x1, yBot - 1.8);
+            ctx.quadraticCurveTo(midX, yBot + 0.7, x0, yBot - 1.8);
+          } else {
+            ctx.moveTo(x0, yTop + 1.5);
+            ctx.quadraticCurveTo(midX, yTop - 0.5, x1, yTop + 1.5);
+            ctx.lineTo(x1, yBot);
+            ctx.lineTo(x0, yBot);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // 3. Horizontal cylindrical curvature shading + subtle wet enamel highlight
+          const cylGrad = ctx.createLinearGradient(x0, 0, x1, 0);
+          cylGrad.addColorStop(0, 'rgba(28, 10, 12, 0.22)');
+          cylGrad.addColorStop(0.32, 'rgba(255, 250, 244, 0.12)');
+          cylGrad.addColorStop(0.62, 'rgba(255, 250, 244, 0.04)');
+          cylGrad.addColorStop(1, 'rgba(28, 10, 12, 0.24)');
+          ctx.fillStyle = cylGrad;
+          ctx.fill();
+
+          curX += w;
+        }
+        ctx.restore();
+      }
+
+      // Deterministic tongue papillae micro-texture offsets (stable across frames, zero flicker)
+      const TONGUE_PAPILLAE = [
+        [-0.45, -0.15, 0.045], [-0.22, -0.24, 0.05], [0.16, -0.22, 0.042], [0.42, -0.12, 0.04],
+        [-0.55, 0.08, 0.048], [-0.28, 0.04, 0.045], [0.24, 0.06, 0.044], [0.52, 0.12, 0.042],
+        [-0.38, 0.26, 0.04], [-0.14, 0.22, 0.038], [0.14, 0.24, 0.036], [0.36, 0.28, 0.04],
+        [-0.18, -0.06, 0.035], [0.12, -0.08, 0.035],
+      ];
+
+      function drawAnatomicalTongue(cx, cy, minY, maxY, cavityW, cavityH, lit, lipRef) {
+        const isThForward = visemeState.tongueHeight > 0.25 && visemeState.tongueHeight < 0.62 && visemeState.lipOpen < 0.45;
+        const isLCurl = visemeState.tongueHeight >= 0.62;
+
+        const tR = Math.round(clamp(lipRef.r * 0.94, 98, 188) * lit);
+        const tG = Math.round(clamp(lipRef.g * 0.84, 50, 114) * lit);
+        const tB = Math.round(clamp(lipRef.b * 0.87, 52, 120) * lit);
+
+        if (isThForward && cavityH > 4) {
+          const thW = cavityW * 0.66;
+          const thH = Math.max(3.5, cavityH * 0.46);
+          const topY = cy - thH * 0.22;
+          const thGrad = ctx.createRadialGradient(cx, topY + thH * 0.35, thW * 0.06, cx, topY + thH * 0.45, thW * 0.62);
+          thGrad.addColorStop(0, `rgb(${tR}, ${tG}, ${tB})`);
+          thGrad.addColorStop(0.66, `rgb(${Math.round(tR * 0.7)}, ${Math.round(tG * 0.58)}, ${Math.round(tB * 0.62)})`);
+          thGrad.addColorStop(1, `rgb(${Math.round(tR * 0.38)}, ${Math.round(tG * 0.26)}, ${Math.round(tB * 0.3)})`);
+          ctx.fillStyle = thGrad;
+          ctx.beginPath();
+          ctx.moveTo(cx - thW * 0.5, topY + thH * 0.35);
+          ctx.quadraticCurveTo(cx, topY - thH * 0.25, cx + thW * 0.5, topY + thH * 0.35);
+          ctx.quadraticCurveTo(cx, topY + thH * 1.15, cx - thW * 0.5, topY + thH * 0.35);
+          ctx.closePath();
+          ctx.fill();
+
+          // Soft wet crescent highlight on TH tip
+          ctx.fillStyle = 'rgba(255, 224, 226, 0.14)';
+          ctx.beginPath();
+          ctx.ellipse(cx, topY + thH * 0.38, thW * 0.24, thH * 0.14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+
+        if (cavityH <= 3.5) return;
+
+        const tongueLift = clamp(visemeState.tongueHeight, -0.3, 0.95);
+        const tongueY = maxY - cavityH * (0.18 + tongueLift * 0.46);
+        const rx = cavityW * (isLCurl ? 0.35 : 0.43);
+        const ry = Math.max(3.2, cavityH * (isLCurl ? 0.39 : 0.44));
+
+        // Organic V-arched tongue contour
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx - rx, tongueY + ry * 0.65);
+        ctx.bezierCurveTo(cx - rx * 0.82, tongueY - ry * 0.58, cx - rx * 0.22, tongueY - ry * 0.72, cx, tongueY - ry * (isLCurl ? 0.85 : 0.6));
+        ctx.bezierCurveTo(cx + rx * 0.22, tongueY - ry * 0.72, cx + rx * 0.82, tongueY - ry * 0.58, cx + rx, tongueY + ry * 0.65);
+        ctx.quadraticCurveTo(cx, tongueY + ry * 1.05, cx - rx, tongueY + ry * 0.65);
+        ctx.closePath();
+
+        const tGrad = ctx.createRadialGradient(cx, tongueY - ry * 0.18, rx * 0.08, cx, tongueY + ry * 0.22, rx * 1.15);
+        tGrad.addColorStop(0, `rgb(${tR}, ${tG}, ${tB})`);
+        tGrad.addColorStop(0.58, `rgb(${Math.round(tR * 0.7)}, ${Math.round(tG * 0.56)}, ${Math.round(tB * 0.6)})`);
+        tGrad.addColorStop(1, `rgb(${Math.round(tR * 0.3)}, ${Math.round(tG * 0.2)}, ${Math.round(tB * 0.22)})`);
+        ctx.fillStyle = tGrad;
+        ctx.fill();
+
+        ctx.clip();
+
+        // Soft shaded central sulcus furrow (no harsh vector line)
+        const sulcusGrad = ctx.createLinearGradient(cx - rx * 0.14, 0, cx + rx * 0.14, 0);
+        sulcusGrad.addColorStop(0, 'rgba(38, 10, 14, 0)');
+        sulcusGrad.addColorStop(0.5, isLCurl ? 'rgba(38, 10, 14, 0.44)' : 'rgba(38, 10, 14, 0.26)');
+        sulcusGrad.addColorStop(1, 'rgba(38, 10, 14, 0)');
+        ctx.fillStyle = sulcusGrad;
+        ctx.fillRect(cx - rx * 0.15, tongueY - ry * 0.6, rx * 0.3, ry * 1.25);
+
+        // Subtle seeded papillae micro-texture + soft wet mucosal highlights on lateral lobes
+        for (const [ox, oy, rad] of TONGUE_PAPILLAE) {
+          ctx.fillStyle = 'rgba(255, 208, 212, 0.08)';
+          ctx.beginPath();
+          ctx.arc(cx + ox * rx, tongueY + oy * ry, Math.max(0.7, rx * rad), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = 'rgba(255, 224, 226, 0.13)';
+        ctx.beginPath();
+        ctx.ellipse(cx - rx * 0.28, tongueY - ry * 0.12, rx * 0.18, ry * 0.16, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(cx + rx * 0.28, tongueY - ry * 0.12, rx * 0.18, ry * 0.16, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function renderMouthCavity(deformed, openAlpha) {
+        const innerPts =
+          lipMeshLoops && lipMeshLoops.innerLoopIds
+            ? lipMeshLoops.innerLoopIds.map((vid) => deformed[vid]).filter(Boolean)
+            : IDX.innerLip.map((idx) => deformed[mpIndexToVertex.get(idx)]).filter(Boolean);
+        if (innerPts.length < 6) return;
+
+        let minX = Infinity,
+          minY = Infinity,
+          maxX = -Infinity,
+          maxY = -Infinity;
+        for (const p of innerPts) {
+          if (p.x < minX) minX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y > maxY) maxY = p.y;
+        }
+
+        const cavityH = Math.max(1, maxY - minY);
+        const cavityW = Math.max(1, maxX - minX);
+        const cx = (minX + maxX) * 0.5;
+        const cy = (minY + maxY) * 0.5;
+        const lit = faceMetrics.lightingScale || 0.9;
+        const lipRef = faceMetrics.lowerLipColor || { r: 155, g: 85, b: 82 };
+
+        ctx.save();
+        ctx.globalAlpha = openAlpha;
+        traceSmoothClosedLoop(innerPts);
+        ctx.clip();
+
+        // 1. Deep oral cavity interior with soft mucosa edge
+        const bgGrad = ctx.createRadialGradient(cx, cy + cavityH * 0.1, cavityW * 0.05, cx, cy, cavityW * 0.62);
+        bgGrad.addColorStop(0, `rgb(${Math.round(lipRef.r * 0.26)}, ${Math.round(lipRef.g * 0.13)}, ${Math.round(lipRef.b * 0.15)})`);
+        bgGrad.addColorStop(0.55, '#160306');
+        bgGrad.addColorStop(1, '#050102');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(minX - 3, minY - 3, cavityW + 6, cavityH + 6);
+
+        const isThForward = visemeState.tongueHeight > 0.25 && visemeState.tongueHeight < 0.62 && visemeState.lipOpen < 0.45;
+
+        // 2. Anatomical Tongue (behind lower teeth unless TH)
+        if (!isThForward) {
+          drawAnatomicalTongue(cx, cy, minY, maxY, cavityW, cavityH, lit, lipRef);
+        }
+
+        // 3. Lower Teeth Row (subtle, shadowed, visible mainly on wider openings / EE / CDGK)
+        if (visemeState.lowerTeethVis > 0.14 && cavityH > 5.5) {
+          ctx.save();
+          ctx.globalAlpha = openAlpha * clamp(visemeState.lowerTeethVis * 0.85, 0, 0.88);
+          const lowerTeethH = Math.min(cavityH * 0.34, faceMetrics.faceHeight * 0.022);
+          drawTeethArch(cx, maxY - lowerTeethH * 0.88, cavityW, lowerTeethH, false, lit);
+          ctx.restore();
+        }
+
+        // 4. TH Tongue Blade protruding horizontally between upper & lower teeth
+        if (isThForward) {
+          drawAnatomicalTongue(cx, cy, minY, maxY, cavityW, cavityH, lit, lipRef);
+        }
+
+        // 5. Upper Teeth Row recessed under upper-lip shadow
+        if (visemeState.upperTeethVis > 0.08 && cavityH > 4) {
+          ctx.save();
+          ctx.globalAlpha = openAlpha * clamp(visemeState.upperTeethVis * 0.92, 0, 0.92);
+          const upperTeethH = Math.min(cavityH * 0.44, faceMetrics.faceHeight * 0.028);
+          drawTeethArch(cx, minY + upperTeethH * 0.06, cavityW, upperTeethH, true, lit);
+          ctx.restore();
+        }
+
+        // 6. Deep Corner Vignette + Upper-Lip Cast Shadow
+        const shadowGrad = ctx.createLinearGradient(cx, minY, cx, minY + cavityH * 0.44);
+        shadowGrad.addColorStop(0, 'rgba(10, 2, 4, 0.84)');
+        shadowGrad.addColorStop(0.45, 'rgba(10, 2, 4, 0.34)');
+        shadowGrad.addColorStop(1, 'rgba(10, 2, 4, 0)');
+        ctx.fillStyle = shadowGrad;
+        ctx.fillRect(minX - 2, minY - 2, cavityW + 4, cavityH * 0.46);
+
+        const cornerPocket = ctx.createRadialGradient(cx, cy, cavityW * 0.24, cx, cy, cavityW * 0.56);
+        cornerPocket.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        cornerPocket.addColorStop(1, 'rgba(7, 2, 3, 0.78)');
+        ctx.fillStyle = cornerPocket;
+        ctx.fillRect(minX - 2, minY - 2, cavityW + 4, cavityH + 4);
+
+        ctx.restore();
+      }
+
+      function renderInnerLipBlend(deformed, openAlpha) {
+        // Post-mesh feathered mucosa shading along the subdivided inner lip edge so photo lips fold organically
+        const upperInner =
+          lipMeshLoops && lipMeshLoops.upperInnerIds
+            ? lipMeshLoops.upperInnerIds.map((vid) => deformed[vid]).filter(Boolean)
+            : IDX.innerLipUpper.map((idx) => deformed[mpIndexToVertex.get(idx)]).filter(Boolean);
+        const lowerInner =
+          lipMeshLoops && lipMeshLoops.lowerInnerIds
+            ? lipMeshLoops.lowerInnerIds.map((vid) => deformed[vid]).filter(Boolean)
+            : IDX.innerLipLower.map((idx) => deformed[mpIndexToVertex.get(idx)]).filter(Boolean);
+        if (upperInner.length < 4 || lowerInner.length < 4) return;
+
+        const upRef = faceMetrics.upperLipColor || { r: 150, g: 82, b: 80 };
+        const loRef = faceMetrics.lowerLipColor || { r: 162, g: 90, b: 88 };
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const traceSmoothOpenCurve = (pts) => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) {
+            const prev = pts[i - 1];
+            const cur = pts[i];
+            ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + cur.x) * 0.5, (prev.y + cur.y) * 0.5);
+          }
+          ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+        };
+
+        // Wide feathered mucosa gradient band hiding affine lip-edge texels
+        ctx.globalAlpha = openAlpha * 0.52;
+        ctx.shadowColor = 'rgba(12, 3, 5, 0.72)';
+        ctx.shadowBlur = 6;
+        ctx.strokeStyle = `rgba(${Math.round(upRef.r * 0.52)}, ${Math.round(upRef.g * 0.34)}, ${Math.round(upRef.b * 0.36)}, 0.78)`;
+        ctx.lineWidth = Math.max(2.6, faceMetrics.faceHeight * 0.0085);
+        traceSmoothOpenCurve(upperInner);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${Math.round(loRef.r * 0.56)}, ${Math.round(loRef.g * 0.36)}, ${Math.round(loRef.b * 0.38)}, 0.74)`;
+        ctx.lineWidth = Math.max(2.4, faceMetrics.faceHeight * 0.0075);
+        traceSmoothOpenCurve(lowerInner);
+        ctx.stroke();
+
+        // Crisp subtle inner contact rim shadow
+        ctx.shadowBlur = 2;
+        ctx.globalAlpha = openAlpha * 0.78;
+        ctx.strokeStyle = `rgba(${Math.round(upRef.r * 0.35)}, ${Math.round(upRef.g * 0.2)}, ${Math.round(upRef.b * 0.22)}, 0.72)`;
+        ctx.lineWidth = Math.max(1.3, faceMetrics.faceHeight * 0.0042);
+        traceSmoothOpenCurve(upperInner);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${Math.round(loRef.r * 0.4)}, ${Math.round(loRef.g * 0.24)}, ${Math.round(loRef.b * 0.26)}, 0.65)`;
+        traceSmoothOpenCurve(lowerInner);
+        ctx.stroke();
+
+        const midLo = lowerInner[Math.floor(lowerInner.length / 2)];
+        if (midLo && openAlpha > 0.2) {
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = openAlpha * 0.22;
+          ctx.fillStyle = 'rgba(255, 236, 232, 0.45)';
+          ctx.beginPath();
+          ctx.ellipse(midLo.x, midLo.y + faceMetrics.faceHeight * 0.011, faceMetrics.mouthWidth * 0.16, faceMetrics.faceHeight * 0.004, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function renderEyelidOverlay(deformed, loopIndices, upperIndices, color) {
+        if (blinkAmount < 0.12) return;
+        const upperDef = upperIndices.map((i) => deformed[mpIndexToVertex.get(i)]).filter(Boolean);
+        const cornerInner = deformed[mpIndexToVertex.get(loopIndices[0])];
+        const cornerOuter = deformed[mpIndexToVertex.get(loopIndices[8])];
+        if (upperDef.length < 3 || !cornerInner || !cornerOuter) return;
+
+        // Top anchor curve stays locked to head sway, roll & yaw via corner displacement
+        const restCornerInner = meshVertices[mpIndexToVertex.get(loopIndices[0])];
+        const restCornerOuter = meshVertices[mpIndexToVertex.get(loopIndices[8])];
+        const dInX = cornerInner.x - restCornerInner.x;
+        const dInY = cornerInner.y - restCornerInner.y;
+        const dOutX = cornerOuter.x - restCornerOuter.x;
+        const dOutY = cornerOuter.y - restCornerOuter.y;
+        const restUpper = upperIndices.map((idx, k) => {
+          const rest = meshVertices[mpIndexToVertex.get(idx)];
+          const def = deformed[mpIndexToVertex.get(idx)];
+          const t = upperIndices.length > 1 ? k / (upperIndices.length - 1) : 0.5;
+          const rigidX = rest.x + lerp(dInX, dOutX, t);
+          const rigidY = rest.y + lerp(dInY, dOutY, t);
+          return { x: lerp(rigidX, def.x, 0.35), y: rigidY - 2 };
+        });
+
+        const alpha = smoothstep(0.12, 0.9, blinkAmount);
+        const { r, g, b } = color;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cornerInner.x, cornerInner.y);
+        for (let i = 0; i < restUpper.length; i++) {
+          ctx.lineTo(restUpper[i].x, restUpper[i].y);
+        }
+        ctx.lineTo(cornerOuter.x, cornerOuter.y);
+        for (let i = upperDef.length - 1; i >= 0; i--) {
+          ctx.lineTo(upperDef[i].x, upperDef[i].y + 1);
+        }
+        ctx.closePath();
+
+        const topY = restUpper[Math.floor(restUpper.length / 2)].y;
+        const botY = upperDef[Math.floor(upperDef.length / 2)].y;
+        const lidGrad = ctx.createLinearGradient(0, topY, 0, Math.max(topY + 2, botY));
+        lidGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha * 0.72})`);
+        lidGrad.addColorStop(0.75, `rgba(${Math.max(0, r - 14)}, ${Math.max(0, g - 14)}, ${Math.max(0, b - 14)}, ${alpha * 0.92})`);
+        lidGrad.addColorStop(1, `rgba(${Math.max(0, r - 30)}, ${Math.max(0, g - 30)}, ${Math.max(0, b - 30)}, ${alpha * 0.96})`);
+
+        ctx.fillStyle = lidGrad;
+        ctx.fill();
+
+        // Subtle natural upper-lash curve along the descending lid edge
+        if (blinkAmount > 0.55) {
+          ctx.strokeStyle = `rgba(28, 20, 18, ${(blinkAmount - 0.55) * 1.35})`;
+          ctx.lineWidth = Math.max(1.2, faceMetrics.faceHeight * 0.005);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cornerInner.x, cornerInner.y);
+          for (let i = 0; i < upperDef.length; i++) {
+            ctx.lineTo(upperDef[i].x, upperDef[i].y);
+          }
+          ctx.lineTo(cornerOuter.x, cornerOuter.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function renderMeshDebug(deformed) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(96, 165, 250, 0.35)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        for (const tri of meshTriangles) {
+          const a = deformed[tri.a];
+          const b = deformed[tri.b];
+          const c = deformed[tri.c];
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.lineTo(c.x, c.y);
+          ctx.lineTo(a.x, a.y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+        for (const v of deformed) {
+          ctx.fillRect(v.x - 1.5, v.y - 1.5, 3, 3);
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // Main Animation Loop (60 FPS)
+      // =========================================================================
+      let lastFrameTime = performance.now();
+
+      function tick(now) {
+        const dt = clamp(now - lastFrameTime, 1, 50);
+        lastFrameTime = now;
+
+        sampleVoiceFeatures(dt);
+        updateBlink(dt, now);
+
+        if (sourceCanvas && landmarks && faceMetrics && meshTriangles.length > 0) {
+          const deformed = computeDeformedVertices(now);
+          const cavityAlpha = smoothstep(0.008, 0.055, visemeState.lipOpen);
+
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.clearRect(0, 0, sourceW, sourceH);
+
+          // Draw mouth interior behind lips when mouth opens
+          if (cavityAlpha > 0.01) {
+            renderMouthCavity(deformed, cavityAlpha);
+          }
+
+          // Render seamless GPU-accelerated WebGL mesh (or 2D fallback if WebGL unavailable)
+          const skipInterior = cavityAlpha > 0.03;
+          if (renderMeshWebGL(deformed, skipInterior)) {
+            ctx.drawImage(glCanvas, 0, 0);
+          } else {
+            for (let i = 0; i < meshTriangles.length; i++) {
+              const tri = meshTriangles[i];
+              if (tri.isMouthInterior && skipInterior) continue;
+
+              drawTexturedTriangle(
+                meshVertices[tri.a],
+                meshVertices[tri.b],
+                meshVertices[tri.c],
+                deformed[tri.a],
+                deformed[tri.b],
+                deformed[tri.c]
+              );
+            }
+          }
+
+          if (cavityAlpha > 0.02) {
+            renderInnerLipBlend(deformed, cavityAlpha);
+          }
+
+          // On bilabial B/M/P, draw subtle firm lip-contact crease shadow
+          if (visemeState.lipOpen < 0.01 && visemeState.lowerLipTuck > 0.1 && visemeState.pucker > 0.04) {
+            const leftCorner = deformed[mpIndexToVertex.get(78)];
+            const midPt = deformed[mpIndexToVertex.get(13)];
+            const rightCorner = deformed[mpIndexToVertex.get(308)];
+            if (leftCorner && midPt && rightCorner) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(28, 8, 10, 0.34)';
+              ctx.lineWidth = Math.max(1.2, faceMetrics.faceHeight * 0.0045);
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(leftCorner.x, leftCorner.y);
+              ctx.quadraticCurveTo(midPt.x, midPt.y, rightCorner.x, rightCorner.y);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          // On labiodental F/V, upper teeth lightly bite/rest over the tucked lower inner-lip rim
+          if (visemeState.lowerLipTuck > 0.32 && cavityAlpha > 0.05) {
+            const upperMid = deformed[mpIndexToVertex.get(13)];
+            const leftCorner = deformed[mpIndexToVertex.get(78)];
+            const rightCorner = deformed[mpIndexToVertex.get(308)];
+            if (upperMid && leftCorner && rightCorner) {
+              const toothW = Math.hypot(rightCorner.x - leftCorner.x, rightCorner.y - leftCorner.y);
+              const toothH = faceMetrics.faceHeight * 0.022 * clamp(visemeState.lowerLipTuck, 0, 1);
+              ctx.save();
+              ctx.globalAlpha = clamp((visemeState.lowerLipTuck - 0.3) * 1.4, 0, 0.94);
+              ctx.beginPath();
+              ctx.ellipse(
+                (leftCorner.x + rightCorner.x) * 0.5,
+                upperMid.y + toothH * 0.45,
+                toothW * 0.4,
+                toothH * 0.96,
+                0,
+                0,
+                Math.PI
+              );
+              ctx.clip();
+              drawTeethArch(
+                (leftCorner.x + rightCorner.x) * 0.5,
+                upperMid.y,
+                toothW,
+                toothH,
+                true,
+                faceMetrics.lightingScale || 0.9
+              );
+              ctx.restore();
+            }
+          }
+
+          // Blend feathered upper eyelid skin when blinking
+          if (blinkAmount > 0.12) {
+            renderEyelidOverlay(deformed, IDX.leftEyeLoop, IDX.leftEyeUpper, faceMetrics.leftLidColor);
+            renderEyelidOverlay(deformed, IDX.rightEyeLoop, IDX.rightEyeUpper, faceMetrics.rightLidColor);
+          }
+
+          if (showMeshOverlay) {
+            renderMeshDebug(deformed);
+          }
+        } else if (sourceCanvas) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.drawImage(sourceCanvas, 0, 0);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+
+      // =========================================================================
+      // MediaRecorder — Gravar e Baixar Vídeo com Áudio
+      // =========================================================================
+      function pickSupportedMimeType() {
+        const candidates = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm;codecs=h264,opus',
+          'video/webm',
+          'video/mp4',
+        ];
+        for (const mime of candidates) {
+          if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(mime)) {
+            return mime;
+          }
+        }
+        return '';
+      }
+
+      function toggleRecording() {
+        if (isRecording) {
+          stopRecording();
+        } else {
+          startRecording();
+        }
+      }
+
+      async function startRecording() {
+        if (!sourceCanvas || !landmarks || isRecording) return;
+        if (typeof MediaRecorder === 'undefined' || !stageCanvas.captureStream) {
+          setFeedback(recordFeedback, 'Seu navegador não suporta gravação via MediaRecorder.', 'error');
+          return;
+        }
+
+        ensureAudioGraph();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          try {
+            await audioCtx.resume();
+          } catch {}
+        }
+
+        // If user is on Digitar tab and typed/edited text not yet generated, synthesize audio first!
+        if (activeAudioMode === 'tts') {
+          const text = ttsTextInput.value.trim();
+          const currentKey = getCurrentTtsKey();
+          if (text && (!hasAudioFile || lastGeneratedTtsKey !== currentKey)) {
+            setFeedback(recordFeedback, 'Gerando áudio da fala antes de gravar o vídeo...');
+            const ok = await generateAndSpeakTts(false);
+            if (!ok) {
+              setFeedback(recordFeedback, 'Não foi possível gerar o áudio para gravar o vídeo.', 'error');
+              return;
+            }
+          }
+        }
+
+        const hasPlayableAudio =
+          (activeAudioMode === 'file' || activeAudioMode === 'tts') &&
+          hasAudioFile &&
+          Boolean(audioEl.currentSrc) &&
+          !audioEl.error;
+        if (hasPlayableAudio) {
+          connectAudioFileGraph();
+          if (autoStopRecordToggle.checked || audioEl.ended) {
+            savedLoopBeforeRecord = audioEl.loop;
+            audioEl.loop = false;
+            audioEl.currentTime = 0;
+          }
+        }
+
+        const canvasStream = stageCanvas.captureStream(30);
+        const tracks = [...canvasStream.getVideoTracks()];
+
+        if (recordingDest && recordingDest.stream) {
+          const audioTracks = recordingDest.stream.getAudioTracks();
+          if (audioTracks.length > 0) tracks.push(audioTracks[0]);
+        }
+
+        const combinedStream = new MediaStream(tracks);
+        const mimeType = pickSupportedMimeType();
+        recordedChunks = [];
+
+        try {
+          mediaRecorder = mimeType
+            ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 4500000, audioBitsPerSecond: 192000 })
+            : new MediaRecorder(combinedStream);
+        } catch {
+          mediaRecorder = new MediaRecorder(combinedStream);
+        }
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const outMime = mediaRecorder.mimeType || 'video/webm';
+          const ext = outMime.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(recordedChunks, { type: outMime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `faceanimate-${Date.now()}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          setFeedback(recordFeedback, `Vídeo com áudio baixado (${(blob.size / (1024 * 1024)).toFixed(2)} MB).`, 'success');
+        };
+
+        mediaRecorder.start(100);
+        isRecording = true;
+        recStartTime = Date.now();
+        recTimerEl.textContent = '00:00';
+        recIndicator.hidden = false;
+
+        updateRecordButtonsUI();
+        setFeedback(
+          recordFeedback,
+          hasPlayableAudio
+            ? 'Gravando vídeo sincronizado com o áudio criado...'
+            : micActive
+              ? 'Gravando vídeo com o microfone ativo...'
+              : 'Gravando animação do rosto (nenhum áudio ativo no momento)...'
+        );
+
+        if (hasPlayableAudio) {
+          try {
+            await audioEl.play();
+            updatePlayStateUI();
+          } catch {}
+        }
+
+        recTimerInterval = setInterval(() => {
+          const elapsedSec = (Date.now() - recStartTime) / 1000;
+          recTimerEl.textContent = formatTime(elapsedSec);
+        }, 250);
+      }
+
+      function stopRecording() {
+        if (!isRecording || !mediaRecorder) return;
+        isRecording = false;
+        clearInterval(recTimerInterval);
+        recIndicator.hidden = true;
+        if (savedLoopBeforeRecord !== null) {
+          audioEl.loop = savedLoopBeforeRecord;
+          savedLoopBeforeRecord = null;
+        }
+        if (mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+        updateRecordButtonsUI();
+      }
+
+      function updateRecordButtonsUI() {
+        const buttons = [headerRecordBtn, sidebarRecordBtn];
+        const labels = [headerRecordLabel, sidebarRecordLabel];
+
+        buttons.forEach((btn) => {
+          btn.classList.toggle('btn-primary', !isRecording);
+          btn.classList.toggle('btn-record', isRecording);
+        });
+
+        labels.forEach((lbl) => {
+          lbl.textContent = isRecording ? 'Parar e Baixar Vídeo' : 'Gravar e Baixar Vídeo';
+        });
+      }
+
+      // =========================================================================
+      // Event Bindings
+      // =========================================================================
+      uploadPhotoBtn.addEventListener('click', () => photoInput.click());
+      emptyUploadBtn.addEventListener('click', () => photoInput.click());
+      navLoadPhotoBtn.addEventListener('click', () => photoInput.click());
+
+      photoInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) handlePhotoFile(file);
+        photoInput.value = '';
+      });
+
+      loadDemoBtn.addEventListener('click', loadDemoPortrait);
+      emptyDemoBtn.addEventListener('click', loadDemoPortrait);
+      navDemoBtn.addEventListener('click', loadDemoPortrait);
+
+      // Drag & Drop on Stage
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+      });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type.startsWith('image/')) {
+          handlePhotoFile(file);
+        } else if (file && file.type.startsWith('audio/')) {
+          handleAudioFile(file);
+        }
+      });
+
+      // Audio Source Tabs & TTS Controls
+      tabTts.addEventListener('click', () => switchAudioTab('tts'));
+      tabAudioFile.addEventListener('click', () => switchAudioTab('file'));
+      tabMic.addEventListener('click', () => switchAudioTab('mic'));
+      navTypeBtn.addEventListener('click', () => {
+        switchAudioTab('tts');
+        ttsTextInput.focus();
+      });
+      navMicBtn.addEventListener('click', () => {
+        switchAudioTab('mic');
+        if (!micActive) toggleMicrophone();
+      });
+
+      function updateTtsCounter() {
+        ttsCharCount.textContent = `${ttsTextInput.value.length} / 1200`;
+      }
+      ttsTextInput.addEventListener('input', updateTtsCounter);
+      updateTtsCounter();
+
+      ttsGenderMale.addEventListener('click', () => setTtsGender('male'));
+      ttsGenderFemale.addEventListener('click', () => setTtsGender('female'));
+      ttsSpeakBtn.addEventListener('click', generateAndSpeakTts);
+
+      uploadAudioBtn.addEventListener('click', () => audioInput.click());
+      audioInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) handleAudioFile(file);
+        audioInput.value = '';
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        if (!hasAudioFile || !audioEl.currentSrc || audioEl.error) return;
+        connectAudioFileGraph();
+        if (audioEl.paused) {
+          audioEl.play().then(updatePlayStateUI).catch(() => {});
+        } else {
+          audioEl.pause();
+          updatePlayStateUI();
+        }
+      });
+
+      audioEl.addEventListener('loadedmetadata', () => {
+        audioDurationEl.textContent = formatTime(audioEl.duration);
+        audioSeek.max = Number.isFinite(audioEl.duration) ? audioEl.duration : 100;
+      });
+
+      audioEl.addEventListener('timeupdate', () => {
+        audioCurrentTimeEl.textContent = formatTime(audioEl.currentTime);
+        if (!audioSeek.matches(':active')) {
+          audioSeek.value = audioEl.currentTime;
+        }
+      });
+
+      audioEl.addEventListener('ended', () => {
+        updatePlayStateUI();
+        if (isRecording && autoStopRecordToggle.checked) {
+          setTimeout(() => stopRecording(), 420);
+        }
+      });
+      audioEl.addEventListener('pause', updatePlayStateUI);
+      audioEl.addEventListener('play', updatePlayStateUI);
+
+      audioSeek.addEventListener('input', () => {
+        if (hasAudioFile && Number.isFinite(audioEl.duration)) {
+          audioEl.currentTime = Number(audioSeek.value);
+        }
+      });
+
+      loopAudioToggle.addEventListener('change', () => {
+        audioEl.loop = loopAudioToggle.checked;
+      });
+
+      micToggleBtn.addEventListener('click', toggleMicrophone);
+
+      // Sliders & Expression Controls
+      function setEmotion(emotion) {
+        currentEmotion = emotion;
+        for (const btn of emotionButtons) {
+          btn.setAttribute('aria-checked', String(btn.dataset.emotion === emotion));
+        }
+        if (emotion === 'happy') {
+          smileTarget = 0.85;
+          browBiasTarget = 0.25;
+        } else if (emotion === 'serious') {
+          smileTarget = -0.15;
+          browBiasTarget = -0.45;
+        } else if (emotion === 'excited') {
+          smileTarget = 0.55;
+          browBiasTarget = 0.85;
+        } else {
+          smileTarget = 0;
+          browBiasTarget = 0;
+        }
+      }
+
+      for (const btn of emotionButtons) {
+        btn.addEventListener('click', () => setEmotion(btn.dataset.emotion));
+      }
+
+      mouthGainSlider.addEventListener('input', () => {
+        mouthGain = Number(mouthGainSlider.value);
+        mouthGainVal.textContent = `${mouthGain.toFixed(1)}x`;
+      });
+
+      breathSlider.addEventListener('input', () => {
+        breathGain = Number(breathSlider.value);
+        breathVal.textContent = `${breathGain.toFixed(1)}x`;
+      });
+
+      autoBlinkToggle.addEventListener('change', () => {
+        autoBlinkEnabled = autoBlinkToggle.checked;
+      });
+
+      blinkNowBtn.addEventListener('click', () => triggerBlink(false));
+
+      toggleMeshBtn.addEventListener('click', () => {
+        showMeshOverlay = !showMeshOverlay;
+        toggleMeshBtn.textContent = showMeshOverlay ? 'Ocultar malha' : 'Mostrar malha';
+      });
+
+      // Recording Buttons
+      headerRecordBtn.addEventListener('click', toggleRecording);
+      sidebarRecordBtn.addEventListener('click', toggleRecording);
+
+      // Help Modal
+      navHelpBtn.addEventListener('click', () => {
+        helpModal.hidden = false;
+      });
+      closeHelpBtn.addEventListener('click', () => {
+        helpModal.hidden = true;
+      });
+      helpModal.addEventListener('click', (e) => {
+        if (e.target === helpModal) helpModal.hidden = true;
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !helpModal.hidden) helpModal.hidden = true;
+      });
+    </script>
+  </body>
+</html>
