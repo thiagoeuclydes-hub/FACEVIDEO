@@ -1401,6 +1401,7 @@
       let lastSpectralHoldUntil = 0;
       let prevAcousticEnv = 0;
       let micNoiseFloor = 0.015;
+      let lastVoiceActiveAt = 0;
 
       let blinkAmount = 0;
       let blinkState = 'idle'; // 'idle' | 'closing' | 'hold' | 'opening'
@@ -2822,19 +2823,19 @@
       // =========================================================================
       const VISEMES = {
         REST:    { label: 'Repouso', jawOpen: 0, lipOpen: 0, width: 0, upperLipCurl: 0, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0, lowerTeethVis: 0, tongueHeight: -0.25 },
-        AEI:     { label: 'A, E, I', jawOpen: 1.06, lipOpen: 1.12, width: 0.14, upperLipCurl: 0.28, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.96, lowerTeethVis: 0.78, tongueHeight: -0.18 },
-        AEI_MID: { label: 'A, E, I', jawOpen: 0.68, lipOpen: 0.72, width: 0.18, upperLipCurl: 0.25, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.94, lowerTeethVis: 0.74, tongueHeight: -0.08 },
-        L:       { label: 'L', jawOpen: 0.62, lipOpen: 0.64, width: 0.04, upperLipCurl: 0.2, lowerLipTuck: 0, pucker: 0.05, upperTeethVis: 0.88, lowerTeethVis: 0.65, tongueHeight: 0.86 },
-        QW:      { label: 'Q, W', jawOpen: 0.3, lipOpen: 0.28, width: -0.36, upperLipCurl: 0.05, lowerLipTuck: 0, pucker: 0.96, upperTeethVis: 0.08, lowerTeethVis: 0.06, tongueHeight: -0.25 },
-        TH:      { label: 'TH', jawOpen: 0.3, lipOpen: 0.32, width: 0.1, upperLipCurl: 0.16, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.86, lowerTeethVis: 0.56, tongueHeight: 0.44 },
-        N:       { label: 'N', jawOpen: 0.28, lipOpen: 0.28, width: 0.12, upperLipCurl: 0.14, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.88, lowerTeethVis: 0.62, tongueHeight: 0.22 },
-        CDGK:    { label: 'C, D, G, K, R, S, T, Z', jawOpen: 0.26, lipOpen: 0.32, width: 0.22, upperLipCurl: 0.26, lowerLipTuck: 0, pucker: 0, upperTeethVis: 1.0, lowerTeethVis: 0.94, tongueHeight: 0.06 },
-        BMP:     { label: 'B, M, P', jawOpen: 0.02, lipOpen: -0.08, width: -0.03, upperLipCurl: -0.1, lowerLipTuck: 0.24, pucker: 0.14, upperTeethVis: 0, lowerTeethVis: 0, tongueHeight: -0.3 },
-        FV:      { label: 'F, V', jawOpen: 0.16, lipOpen: 0.14, width: 0.05, upperLipCurl: 0.36, lowerLipTuck: 0.92, pucker: 0, upperTeethVis: 0.98, lowerTeethVis: 0, tongueHeight: -0.25 },
-        EE:      { label: 'EE', jawOpen: 0.3, lipOpen: 0.38, width: 0.28, upperLipCurl: 0.28, lowerLipTuck: 0, pucker: 0, upperTeethVis: 1.0, lowerTeethVis: 0.9, tongueHeight: 0.02 },
-        O:       { label: 'O', jawOpen: 0.9, lipOpen: 0.92, width: -0.24, upperLipCurl: 0.16, lowerLipTuck: 0, pucker: 0.72, upperTeethVis: 0.46, lowerTeethVis: 0.36, tongueHeight: -0.22 },
-        U:       { label: 'U', jawOpen: 0.38, lipOpen: 0.36, width: -0.34, upperLipCurl: 0.08, lowerLipTuck: 0, pucker: 0.92, upperTeethVis: 0.14, lowerTeethVis: 0.08, tongueHeight: -0.22 },
-        CHSH:    { label: 'CH, J, SH', jawOpen: 0.38, lipOpen: 0.42, width: -0.12, upperLipCurl: 0.22, lowerLipTuck: 0, pucker: 0.52, upperTeethVis: 0.92, lowerTeethVis: 0.8, tongueHeight: 0.14 },
+        AEI:     { label: 'A, E, I', jawOpen: 0.94, lipOpen: 0.96, width: 0.14, upperLipCurl: 0.34, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.98, lowerTeethVis: 0.86, tongueHeight: -0.14 },
+        AEI_MID: { label: 'A, E, I', jawOpen: 0.62, lipOpen: 0.64, width: 0.16, upperLipCurl: 0.28, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.95, lowerTeethVis: 0.78, tongueHeight: -0.06 },
+        L:       { label: 'L', jawOpen: 0.56, lipOpen: 0.58, width: 0.06, upperLipCurl: 0.22, lowerLipTuck: 0, pucker: 0.04, upperTeethVis: 0.92, lowerTeethVis: 0.66, tongueHeight: 0.86 },
+        QW:      { label: 'Q, W', jawOpen: 0.26, lipOpen: 0.24, width: -0.24, upperLipCurl: 0.08, lowerLipTuck: 0, pucker: 0.76, upperTeethVis: 0.16, lowerTeethVis: 0.1, tongueHeight: -0.22 },
+        TH:      { label: 'TH', jawOpen: 0.28, lipOpen: 0.3, width: 0.1, upperLipCurl: 0.18, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.9, lowerTeethVis: 0.56, tongueHeight: 0.44 },
+        N:       { label: 'N', jawOpen: 0.26, lipOpen: 0.28, width: 0.12, upperLipCurl: 0.18, lowerLipTuck: 0, pucker: 0, upperTeethVis: 0.92, lowerTeethVis: 0.64, tongueHeight: 0.22 },
+        CDGK:    { label: 'C, D, G, K, R, S, T, Z', jawOpen: 0.24, lipOpen: 0.3, width: 0.2, upperLipCurl: 0.28, lowerLipTuck: 0, pucker: 0, upperTeethVis: 1.0, lowerTeethVis: 0.92, tongueHeight: 0.06 },
+        BMP:     { label: 'B, M, P', jawOpen: 0.02, lipOpen: -0.06, width: -0.03, upperLipCurl: -0.08, lowerLipTuck: 0.2, pucker: 0.12, upperTeethVis: 0, lowerTeethVis: 0, tongueHeight: -0.3 },
+        FV:      { label: 'F, V', jawOpen: 0.15, lipOpen: 0.15, width: 0.06, upperLipCurl: 0.36, lowerLipTuck: 0.86, pucker: 0, upperTeethVis: 0.98, lowerTeethVis: 0, tongueHeight: -0.25 },
+        EE:      { label: 'EE', jawOpen: 0.28, lipOpen: 0.36, width: 0.26, upperLipCurl: 0.32, lowerLipTuck: 0, pucker: 0, upperTeethVis: 1.0, lowerTeethVis: 0.92, tongueHeight: 0.02 },
+        O:       { label: 'O', jawOpen: 0.6, lipOpen: 0.62, width: -0.14, upperLipCurl: 0.18, lowerLipTuck: 0, pucker: 0.5, upperTeethVis: 0.6, lowerTeethVis: 0.42, tongueHeight: -0.2 },
+        U:       { label: 'U', jawOpen: 0.32, lipOpen: 0.3, width: -0.22, upperLipCurl: 0.1, lowerLipTuck: 0, pucker: 0.74, upperTeethVis: 0.22, lowerTeethVis: 0.12, tongueHeight: -0.22 },
+        CHSH:    { label: 'CH, J, SH', jawOpen: 0.34, lipOpen: 0.38, width: -0.08, upperLipCurl: 0.24, lowerLipTuck: 0, pucker: 0.42, upperTeethVis: 0.94, lowerTeethVis: 0.8, tongueHeight: 0.14 },
       };
 
       function tokenizePortugueseClause(clause) {
@@ -3248,28 +3249,36 @@
         visemeState[key] = Number.isFinite(nextX) ? clamp(nextX, minVal, maxVal) : safeTarget;
       }
 
-      function blendVisemeState(target, energyFactor, dtMs = 16.6) {
+      function blendVisemeState(target, energyFactor, dtMs = 16.6, nowMs = performance.now()) {
         const dtSec = clamp(dtMs * 0.001, 0.004, 0.05);
         const safeEnergy = Number.isFinite(energyFactor) ? energyFactor : 0;
-        const gain = clamp(safeEnergy * mouthGain, 0, 1.85);
+        const gain = clamp(safeEnergy * mouthGain, 0, 1.65);
 
-        const isPause = gain < 0.05 || !target;
+        if (gain >= 0.055) {
+          lastVoiceActiveAt = nowMs;
+        }
+        const coartTail = nowMs - lastVoiceActiveAt < 90 && gain > 0.01;
+        const isPause = (gain < 0.05 && !coartTail) || !target;
         const effTarget = isPause ? VISEMES.REST : target;
-        const activeScale = isPause ? 0 : clamp(0.2 + gain * 1.04, 0.2, 1.85);
 
-        // Unconditionally stable closed-form critically damped springs (zero overshoot/divergence at any FPS)
-        const lipOmega = isPause || effTarget.lipOpen <= 0 ? 29 : 24;
-        const shapeOmega = 20;
+        // Soft-knee compressor prevents loud syllables from blowing open into a giant screaming cavern
+        const rawScale = isPause ? 0 : clamp(0.18 + gain * 0.86 + (coartTail ? 0.1 : 0), 0.16, 1.5);
+        const activeScale = rawScale / (1 + Math.max(0, rawScale - 0.82) * 0.42);
 
-        stepSpring('jawOpen', effTarget.jawOpen * activeScale, lipOmega, 0, 2.0, dtSec);
-        stepSpring('lipOpen', effTarget.lipOpen * activeScale, lipOmega, -0.2, 2.1, dtSec);
-        stepSpring('width', effTarget.width * clamp(activeScale, 0, 1.35), shapeOmega, -0.75, 0.75, dtSec);
-        stepSpring('upperLipCurl', effTarget.upperLipCurl * clamp(activeScale, 0, 1.45), shapeOmega, -0.4, 0.9, dtSec);
-        stepSpring('lowerLipTuck', effTarget.lowerLipTuck * clamp(activeScale, 0, 1.3), 22, -0.2, 1.25, dtSec);
-        stepSpring('pucker', effTarget.pucker * clamp(activeScale, 0, 1.35), shapeOmega, -0.2, 1.25, dtSec);
-        stepSpring('upperTeethVis', effTarget.upperTeethVis * Math.min(1, activeScale * 1.1), 22, 0, 1.1, dtSec);
-        stepSpring('lowerTeethVis', effTarget.lowerTeethVis * Math.min(1, activeScale * 1.1), 22, 0, 1.1, dtSec);
-        stepSpring('tongueHeight', effTarget.tongueHeight, 17, -0.5, 1.0, dtSec);
+        // Asymmetric natural muscle springs: crisp bilabial closure, fluid organic vowel release
+        const isClosing = isPause || effTarget.lipOpen <= 0.02;
+        const lipOmega = isClosing ? 23 : 17.5;
+        const shapeOmega = 16;
+
+        stepSpring('jawOpen', effTarget.jawOpen * activeScale, lipOmega, 0, 1.4, dtSec);
+        stepSpring('lipOpen', effTarget.lipOpen * activeScale, lipOmega, -0.15, 1.45, dtSec);
+        stepSpring('width', effTarget.width * clamp(activeScale, 0, 1.18), shapeOmega, -0.55, 0.65, dtSec);
+        stepSpring('upperLipCurl', effTarget.upperLipCurl * clamp(activeScale, 0, 1.25), shapeOmega, -0.3, 0.8, dtSec);
+        stepSpring('lowerLipTuck', effTarget.lowerLipTuck * clamp(activeScale, 0, 1.2), 21, -0.18, 1.1, dtSec);
+        stepSpring('pucker', effTarget.pucker * clamp(activeScale, 0, 1.18), shapeOmega, -0.18, 1.0, dtSec);
+        stepSpring('upperTeethVis', effTarget.upperTeethVis * Math.min(1, activeScale * 1.18), 20, 0, 1.05, dtSec);
+        stepSpring('lowerTeethVis', effTarget.lowerTeethVis * Math.min(1, activeScale * 1.15), 20, 0, 1.05, dtSec);
+        stepSpring('tongueHeight', effTarget.tongueHeight, 15.5, -0.45, 0.95, dtSec);
 
         visemeState.label = isPause ? 'Repouso' : effTarget.label;
       }
@@ -3296,7 +3305,7 @@
           mouthSpread = lerp(mouthSpread, 0, 0.25);
           jawDrop = lerp(jawDrop, 0, 0.3);
           browLift = lerp(browLift, 0, 0.14);
-          blendVisemeState(VISEMES.REST, 0, dtMs);
+          blendVisemeState(VISEMES.REST, 0, dtMs, nowMs);
           smileCurrent = lerp(smileCurrent, smileTarget, 0.08);
           browBiasCurrent = lerp(browBiasCurrent, browBiasTarget, 0.08);
           voiceMeterFill.style.width = `${Math.round(voiceSmooth * 100)}%`;
@@ -3402,7 +3411,7 @@
         }
 
         prevAcousticEnv = syllableAmp;
-        blendVisemeState(targetViseme, syllableAmp, dtMs);
+        blendVisemeState(targetViseme, syllableAmp, dtMs, nowMs);
 
         // Synchronize scalar envelopes for jaw/head/brows
         mouthOpen = Math.max(0, visemeState.lipOpen);
@@ -3514,12 +3523,12 @@
           (speechEnergySlow * 0.013 * s + Math.sin(sec * 2.85) * 0.01 * s * speechEnergySlow) * breathGain;
         const headPitchY = headBreathLiftY + idleNodY + speechNodY;
 
-        const openPx = visemeState.lipOpen * s * 0.184;
-        const jawPx = visemeState.jawOpen * s * 0.154;
-        const spreadPx = visemeState.width * mw * 0.26;
-        const puckerPx = visemeState.pucker * mw * 0.22;
+        const openPx = visemeState.lipOpen * s * 0.145;
+        const jawPx = visemeState.jawOpen * s * 0.128;
+        const spreadPx = visemeState.width * mw * 0.22;
+        const puckerPx = visemeState.pucker * mw * 0.18;
         const upperCurlPx = visemeState.upperLipCurl * s * 0.032;
-        const lowerTuckPx = visemeState.lowerLipTuck * s * 0.028;
+        const lowerTuckPx = visemeState.lowerLipTuck * s * 0.026;
         const browPx = browLift * s * 0.018 + browBiasCurrent * s * 0.022;
         const smileCornerLift = smileCurrent * s * 0.024;
         const smileCornerWiden = smileCurrent * mw * 0.055;
@@ -3649,32 +3658,33 @@
           // 4. 12-Viseme Mouth, Perioral Cheeks & Jaw articulation + smile expression
           if (v.role === 'innerLip' || v.role === 'midLip' || v.role === 'outerLip') {
             const relX = (v.x - faceMetrics.mouthCenterX) / (mw * 0.5 + 1e-5);
-            const absRelX = Math.abs(relX);
-            const centerWeight = Math.max(0.22, 1 - absRelX * 0.56);
+            const absRelX = clamp(Math.abs(relX), 0, 1);
+            const archBell = Math.pow(Math.cos(absRelX * Math.PI * 0.45), 0.92);
+            const centerWeight = lerp(0.18, 1.0, archBell);
             const innerBlend = typeof v.lipDepth === 'number' ? v.lipDepth : v.role === 'innerLip' ? 1 : 0;
             const region =
               v.lipRegion ||
               (lipCornerSet.has(v.mpIdx) ? 'corner' : upperLipSet.has(v.mpIdx) ? 'upper' : 'lower');
 
-            // Corner widening (EE, CDGK) vs puckering inward (O, U, Q, W)
-            const cornerPull = relX * (spreadPx + smileCornerWiden - puckerPx * 0.62);
+            // Corner widening (EE, CDGK) vs gentle rounding (O, U, Q, W)
+            const cornerPull = relX * (spreadPx + smileCornerWiden - puckerPx * 0.54);
             dx += cornerPull * lerp(1.0, 0.9, innerBlend);
             dy -= Math.pow(absRelX, 1.45) * smileCornerLift;
 
             // Round out mid-lip ring vertically when puckering (O, U, Q, W)
-            const puckerFlare = visemeState.pucker * s * 0.014 * centerWeight;
+            const puckerFlare = visemeState.pucker * s * 0.011 * centerWeight;
 
             if (region === 'corner') {
-              dy += Math.max(0, openPx) * 0.18;
+              dy += Math.max(0, openPx) * 0.2;
             } else if (region === 'upper') {
-              // Real human upper lip lifts gently (~22% of opening) + natural curl on A/E/I/F/V
-              const innerMul = lerp(0.9, 1.1, innerBlend);
-              dy -= (openPx * 0.22 + upperCurlPx * 0.9 + puckerFlare) * centerWeight * innerMul;
+              // Upper lip lifts and curls gently to reveal upper teeth naturally
+              const innerMul = lerp(0.92, 1.08, innerBlend);
+              dy -= (openPx * 0.25 + upperCurlPx * 1.05 + puckerFlare) * centerWeight * innerMul;
             } else if (region === 'lower') {
-              // Lower lip carries ~84% of the opening with jaw hinge; inner tucks softly on F/V
-              const tuckMul = lerp(0.7, 1.15, innerBlend);
-              const dropMul = lerp(0.94, 1.04, innerBlend);
-              dy += (openPx * 0.84 * dropMul + puckerFlare * 1.15 - lowerTuckPx * tuckMul) * centerWeight;
+              // Lower lip follows jaw hinge cleanly without over-pinching
+              const tuckMul = lerp(0.7, 1.12, innerBlend);
+              const dropMul = lerp(0.95, 1.03, innerBlend);
+              dy += (openPx * 0.77 * dropMul + puckerFlare * 1.05 - lowerTuckPx * tuckMul) * centerWeight;
             }
           } else if (v.role === 'perioral') {
             // Smooth continuous 2D elastic deformation field across philtrum, cheeks, nasolabial folds & chin
@@ -3791,88 +3801,132 @@
       }
 
       function drawTeethArch(cx, baseY, archWidth, toothHeight, isUpper, lit) {
-        // 3D cylindrical tooth arch with scalloped gingiva papillae & warm enamel translucency
-        const toothWidths = [0.08, 0.115, 0.145, 0.16, 0.16, 0.145, 0.115, 0.08];
-        const totalW = archWidth * 0.84;
-        let curX = cx - totalW * 0.5;
-
+        // Photorealistic continuous ivory dental arch with soft embrasure shading & natural corner falloff
+        const toothWidths = [0.085, 0.115, 0.14, 0.16, 0.16, 0.14, 0.115, 0.085];
+        const totalW = archWidth * 0.88;
+        const leftX = cx - totalW * 0.5;
+        const rightX = cx + totalW * 0.5;
+        const envLit = clamp(lit * 1.06, 0.78, 1.08);
         const lipWarm = faceMetrics.upperLipColor || { r: 165, g: 105, b: 95 };
-        const warmR = Math.round(lerp(228, lipWarm.r + 74, 0.14) * lit);
-        const warmG = Math.round(lerp(220, lipWarm.g + 88, 0.12) * lit);
-        const warmB = Math.round(lerp(205, lipWarm.b + 84, 0.1) * lit);
+
+        // Natural warm human enamel palette (subtle ivory, never flat neon white)
+        const baseR = Math.round(lerp(236, lipWarm.r + 68, 0.12) * envLit);
+        const baseG = Math.round(lerp(231, lipWarm.g + 84, 0.1) * envLit);
+        const baseB = Math.round(lerp(220, lipWarm.b + 80, 0.08) * envLit);
+        const rowTone = isUpper ? 1.0 : 0.76;
 
         ctx.save();
-        ctx.shadowColor = 'rgba(18, 4, 6, 0.4)';
-        ctx.shadowBlur = 1.6;
 
-        for (let t = 0; t < toothWidths.length; t++) {
-          const w = totalW * toothWidths[t];
-          const centerDist = Math.abs(t - 3.5) / 3.5;
-          const curveY = centerDist * centerDist * toothHeight * (isUpper ? -0.22 : 0.2);
-          const h = toothHeight * (1 - centerDist * 0.22);
-          const gapPad = 0.45;
-          const x0 = curX + gapPad;
-          const x1 = curX + w - gapPad;
-          const midX = (x0 + x1) * 0.5;
-          const yTop = isUpper ? baseY + curveY - h * 0.08 : baseY + curveY;
-          const yBot = isUpper ? yTop + h : yTop + h * 0.84;
-
-          const cornerFalloff = Math.pow(Math.cos(centerDist * Math.PI * 0.42), 1.48);
-          const rowMul = isUpper ? 1.0 : 0.72;
-          const shade = cornerFalloff * rowMul;
-
-          // 1. Scalloped pink gingiva gum collar hugging tooth neck
-          if (isUpper) {
-            ctx.fillStyle = `rgba(${Math.round(lipWarm.r * 0.62 * cornerFalloff)}, ${Math.round(lipWarm.g * 0.42 * cornerFalloff)}, ${Math.round(lipWarm.b * 0.45 * cornerFalloff)}, ${0.78 * cornerFalloff})`;
-            ctx.beginPath();
-            ctx.moveTo(curX, yTop - h * 0.35);
-            ctx.lineTo(curX + w, yTop - h * 0.35);
-            ctx.lineTo(curX + w, yTop + h * 0.22);
-            ctx.quadraticCurveTo(midX, yTop - h * 0.06, curX, yTop + h * 0.22);
-            ctx.closePath();
-            ctx.fill();
-          }
-
-          // 2. Vertical enamel & dentin gradient
-          const grad = ctx.createLinearGradient(0, yTop, 0, yBot);
-          if (isUpper) {
-            grad.addColorStop(0, `rgba(${Math.round(warmR * 0.46 * shade)}, ${Math.round(warmG * 0.36 * shade)}, ${Math.round(warmB * 0.35 * shade)}, ${0.9 * cornerFalloff})`);
-            grad.addColorStop(0.28, `rgba(${Math.round(warmR * 0.92 * shade)}, ${Math.round(warmG * 0.89 * shade)}, ${Math.round(warmB * 0.84 * shade)}, ${0.96 * cornerFalloff})`);
-            grad.addColorStop(0.84, `rgba(${Math.round(warmR * 0.9 * shade)}, ${Math.round(warmG * 0.88 * shade)}, ${Math.round(warmB * 0.86 * shade)}, ${0.95 * cornerFalloff})`);
-            grad.addColorStop(1, `rgba(${Math.round(warmR * 0.74 * shade)}, ${Math.round(warmG * 0.73 * shade)}, ${Math.round(warmB * 0.72 * shade)}, ${0.88 * cornerFalloff})`);
-          } else {
-            grad.addColorStop(0, `rgba(${Math.round(warmR * 0.86 * shade)}, ${Math.round(warmG * 0.83 * shade)}, ${Math.round(warmB * 0.81 * shade)}, ${0.92 * cornerFalloff})`);
-            grad.addColorStop(0.65, `rgba(${Math.round(warmR * 0.72 * shade)}, ${Math.round(warmG * 0.68 * shade)}, ${Math.round(warmB * 0.65 * shade)}, ${0.88 * cornerFalloff})`);
-            grad.addColorStop(1, `rgba(${Math.round(warmR * 0.4 * shade)}, ${Math.round(warmG * 0.32 * shade)}, ${Math.round(warmB * 0.32 * shade)}, ${0.85 * cornerFalloff})`);
-          }
-
-          ctx.fillStyle = grad;
+        // 1. Subtle gingival collar above upper teeth when upper lip lifts high
+        if (isUpper) {
+          const gumR = Math.round(clamp(lipWarm.r * 0.92, 115, 195) * envLit);
+          const gumG = Math.round(clamp(lipWarm.g * 0.68, 62, 128) * envLit);
+          const gumB = Math.round(clamp(lipWarm.b * 0.72, 68, 134) * envLit);
+          ctx.fillStyle = `rgb(${gumR}, ${gumG}, ${gumB})`;
           ctx.beginPath();
-          if (isUpper) {
-            ctx.moveTo(x0, yTop + h * 0.1);
-            ctx.quadraticCurveTo(midX, yTop - h * 0.14, x1, yTop + h * 0.1);
-            ctx.lineTo(x1, yBot - 1.8);
-            ctx.quadraticCurveTo(midX, yBot + 0.7, x0, yBot - 1.8);
-          } else {
-            ctx.moveTo(x0, yTop + 1.5);
-            ctx.quadraticCurveTo(midX, yTop - 0.5, x1, yTop + 1.5);
-            ctx.lineTo(x1, yBot);
-            ctx.lineTo(x0, yBot);
-          }
+          ctx.moveTo(leftX, baseY - toothHeight * 0.45);
+          ctx.lineTo(rightX, baseY - toothHeight * 0.45);
+          ctx.lineTo(rightX, baseY + toothHeight * 0.3);
+          ctx.quadraticCurveTo(cx, baseY + toothHeight * 0.18, leftX, baseY + toothHeight * 0.3);
           ctx.closePath();
           ctx.fill();
-
-          // 3. Horizontal cylindrical curvature shading + subtle wet enamel highlight
-          const cylGrad = ctx.createLinearGradient(x0, 0, x1, 0);
-          cylGrad.addColorStop(0, 'rgba(28, 10, 12, 0.22)');
-          cylGrad.addColorStop(0.32, 'rgba(255, 250, 244, 0.12)');
-          cylGrad.addColorStop(0.62, 'rgba(255, 250, 244, 0.04)');
-          cylGrad.addColorStop(1, 'rgba(28, 10, 12, 0.24)');
-          ctx.fillStyle = cylGrad;
-          ctx.fill();
-
-          curX += w;
         }
+
+        // 2. Trace continuous scalloped dental arch silhouette (natural smile curve + gentle incisal scallops)
+        ctx.beginPath();
+        let curX = leftX;
+        if (isUpper) {
+          // Top scalloped gumline curve
+          ctx.moveTo(leftX, baseY - toothHeight * 0.16);
+          for (let t = 0; t < toothWidths.length; t++) {
+            const w = totalW * toothWidths[t];
+            const centerDist = Math.abs(t - 3.5) / 3.5;
+            const archDip = centerDist * centerDist * toothHeight * 0.16;
+            const mx = curX + w * 0.5;
+            ctx.quadraticCurveTo(mx, baseY - archDip - toothHeight * 0.12, curX + w, baseY - archDip + toothHeight * 0.06);
+            curX += w;
+          }
+          // Bottom scalloped biting edge returning right -> left
+          curX = rightX;
+          for (let t = toothWidths.length - 1; t >= 0; t--) {
+            const w = totalW * toothWidths[t];
+            const centerDist = Math.abs(t - 3.5) / 3.5;
+            const h = toothHeight * (1 - centerDist * 0.2);
+            const archDip = centerDist * centerDist * toothHeight * 0.18;
+            const yBot = baseY - archDip + h;
+            const mx = curX - w * 0.5;
+            ctx.quadraticCurveTo(mx, yBot + 0.65, curX - w, yBot - 0.55);
+            curX -= w;
+          }
+        } else {
+          // Lower arch: top biting edge -> bottom tucked behind lower lip
+          curX = leftX;
+          for (let t = 0; t < toothWidths.length; t++) {
+            const w = totalW * toothWidths[t];
+            const centerDist = Math.abs(t - 3.5) / 3.5;
+            const archLift = centerDist * centerDist * toothHeight * 0.16;
+            const yTop = baseY + archLift;
+            if (t === 0) ctx.moveTo(curX, yTop + 0.4);
+            ctx.quadraticCurveTo(curX + w * 0.5, yTop - 0.5, curX + w, yTop + 0.4);
+            curX += w;
+          }
+          ctx.lineTo(rightX, baseY + toothHeight * 1.05);
+          ctx.quadraticCurveTo(cx, baseY + toothHeight * 1.15, leftX, baseY + toothHeight * 1.05);
+        }
+        ctx.closePath();
+
+        // Fill smooth enamel vertical dentin-to-incisal gradient
+        const vGrad = ctx.createLinearGradient(0, baseY - toothHeight * 0.1, 0, baseY + toothHeight);
+        if (isUpper) {
+          vGrad.addColorStop(0, `rgb(${Math.round(baseR * 0.78 * rowTone)}, ${Math.round(baseG * 0.7 * rowTone)}, ${Math.round(baseB * 0.65 * rowTone)})`);
+          vGrad.addColorStop(0.28, `rgb(${Math.round(baseR * 0.96 * rowTone)}, ${Math.round(baseG * 0.95 * rowTone)}, ${Math.round(baseB * 0.92 * rowTone)})`);
+          vGrad.addColorStop(0.82, `rgb(${Math.round(baseR * rowTone)}, ${Math.round(baseG * rowTone)}, ${Math.round(baseB * rowTone)})`);
+          vGrad.addColorStop(1, `rgb(${Math.round(baseR * 0.86 * rowTone)}, ${Math.round(baseG * 0.87 * rowTone)}, ${Math.round(baseB * 0.89 * rowTone)})`);
+        } else {
+          vGrad.addColorStop(0, `rgb(${Math.round(baseR * 0.92 * rowTone)}, ${Math.round(baseG * 0.91 * rowTone)}, ${Math.round(baseB * 0.89 * rowTone)})`);
+          vGrad.addColorStop(0.7, `rgb(${Math.round(baseR * 0.78 * rowTone)}, ${Math.round(baseG * 0.75 * rowTone)}, ${Math.round(baseB * 0.72 * rowTone)})`);
+          vGrad.addColorStop(1, `rgb(${Math.round(baseR * 0.56 * rowTone)}, ${Math.round(baseG * 0.5 * rowTone)}, ${Math.round(baseB * 0.48 * rowTone)})`);
+        }
+        ctx.fillStyle = vGrad;
+        ctx.fill();
+
+        // Clip to dental arch for subtle embrasures, specular glaze, and cylindrical corner depth
+        ctx.clip();
+
+        // 3. Soft inter-dental embrasure shading (NO hard black picket-fence gaps!)
+        curX = leftX;
+        for (let t = 0; t < toothWidths.length - 1; t++) {
+          curX += totalW * toothWidths[t];
+          const centerDist = Math.abs(t - 3.0) / 3.5;
+          const alpha = 0.24 * (1 - centerDist * 0.35);
+          const sepW = Math.max(1.0, totalW * 0.015);
+          const sepGrad = ctx.createLinearGradient(curX - sepW, 0, curX + sepW, 0);
+          sepGrad.addColorStop(0, 'rgba(55, 22, 20, 0)');
+          sepGrad.addColorStop(0.5, `rgba(48, 18, 18, ${alpha})`);
+          sepGrad.addColorStop(1, 'rgba(55, 22, 20, 0)');
+          ctx.fillStyle = sepGrad;
+          ctx.fillRect(curX - sepW, baseY - toothHeight * 0.2, sepW * 2, toothHeight * 1.35);
+        }
+
+        // 4. Soft wet-enamel specular band across front incisors
+        if (isUpper) {
+          ctx.fillStyle = 'rgba(255, 253, 248, 0.22)';
+          ctx.beginPath();
+          ctx.ellipse(cx, baseY + toothHeight * 0.44, totalW * 0.26, toothHeight * 0.15, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Cylindrical 3D dental arch shading fading premolars naturally into dark mouth corners
+        const hShade = ctx.createLinearGradient(leftX, 0, rightX, 0);
+        hShade.addColorStop(0, 'rgba(14, 3, 4, 0.78)');
+        hShade.addColorStop(0.18, 'rgba(18, 4, 5, 0.24)');
+        hShade.addColorStop(0.36, 'rgba(0, 0, 0, 0)');
+        hShade.addColorStop(0.64, 'rgba(0, 0, 0, 0)');
+        hShade.addColorStop(0.82, 'rgba(18, 4, 5, 0.24)');
+        hShade.addColorStop(1, 'rgba(14, 3, 4, 0.78)');
+        ctx.fillStyle = hShade;
+        ctx.fillRect(leftX - 2, baseY - toothHeight * 0.3, totalW + 4, toothHeight * 1.5);
+
         ctx.restore();
       }
 
@@ -3919,9 +3973,9 @@
         if (cavityH <= 3.5) return;
 
         const tongueLift = clamp(visemeState.tongueHeight, -0.3, 0.95);
-        const tongueY = maxY - cavityH * (0.18 + tongueLift * 0.46);
-        const rx = cavityW * (isLCurl ? 0.35 : 0.43);
-        const ry = Math.max(3.2, cavityH * (isLCurl ? 0.39 : 0.44));
+        const tongueY = maxY - cavityH * (0.16 + tongueLift * 0.4);
+        const rx = cavityW * (isLCurl ? 0.34 : 0.42);
+        const ry = Math.max(3.2, cavityH * (isLCurl ? 0.36 : 0.4));
 
         // Organic V-arched tongue contour
         ctx.save();
@@ -4011,12 +4065,13 @@
           drawAnatomicalTongue(cx, cy, minY, maxY, cavityW, cavityH, lit, lipRef);
         }
 
-        // 3. Lower Teeth Row (subtle, shadowed, visible mainly on wider openings / EE / CDGK)
-        if (visemeState.lowerTeethVis > 0.14 && cavityH > 5.5) {
+        // 3. Lower Teeth Row (anatomical fixed size, clipped cleanly behind lower lip)
+        if (visemeState.lowerTeethVis > 0.12 && cavityH > 4.5) {
           ctx.save();
-          ctx.globalAlpha = openAlpha * clamp(visemeState.lowerTeethVis * 0.85, 0, 0.88);
-          const lowerTeethH = Math.min(cavityH * 0.34, faceMetrics.faceHeight * 0.022);
-          drawTeethArch(cx, maxY - lowerTeethH * 0.88, cavityW, lowerTeethH, false, lit);
+          ctx.globalAlpha = openAlpha * clamp(visemeState.lowerTeethVis * 0.92, 0, 0.94);
+          const lowerTeethH = Math.max(5.5, faceMetrics.faceHeight * 0.046);
+          const lowerBaseY = maxY - lowerTeethH * lerp(0.45, 0.72, clamp(visemeState.lowerTeethVis, 0, 1));
+          drawTeethArch(cx, lowerBaseY, cavityW, lowerTeethH, false, lit);
           ctx.restore();
         }
 
@@ -4025,26 +4080,27 @@
           drawAnatomicalTongue(cx, cy, minY, maxY, cavityW, cavityH, lit, lipRef);
         }
 
-        // 5. Upper Teeth Row recessed under upper-lip shadow
-        if (visemeState.upperTeethVis > 0.08 && cavityH > 4) {
+        // 5. Upper Teeth Row (real anatomical incisor height, always clearly visible behind upper lip)
+        if (visemeState.upperTeethVis > 0.06 && cavityH > 3) {
           ctx.save();
-          ctx.globalAlpha = openAlpha * clamp(visemeState.upperTeethVis * 0.92, 0, 0.92);
-          const upperTeethH = Math.min(cavityH * 0.44, faceMetrics.faceHeight * 0.028);
-          drawTeethArch(cx, minY + upperTeethH * 0.06, cavityW, upperTeethH, true, lit);
+          ctx.globalAlpha = openAlpha * clamp(visemeState.upperTeethVis * 0.98, 0, 0.98);
+          const upperTeethH = Math.max(7.2, faceMetrics.faceHeight * 0.058);
+          const upperHideFrac = lerp(0.56, 0.16, clamp(visemeState.upperTeethVis, 0, 1));
+          drawTeethArch(cx, minY - upperTeethH * upperHideFrac, cavityW, upperTeethH, true, lit);
           ctx.restore();
         }
 
-        // 6. Deep Corner Vignette + Upper-Lip Cast Shadow
-        const shadowGrad = ctx.createLinearGradient(cx, minY, cx, minY + cavityH * 0.44);
-        shadowGrad.addColorStop(0, 'rgba(10, 2, 4, 0.84)');
-        shadowGrad.addColorStop(0.45, 'rgba(10, 2, 4, 0.34)');
-        shadowGrad.addColorStop(1, 'rgba(10, 2, 4, 0)');
+        // 6. Delicate upper-lip cast shadow (shades only top ~18% so teeth stay crisp & realistic) + corner pocket
+        const shadowGrad = ctx.createLinearGradient(cx, minY, cx, minY + Math.max(4, cavityH * 0.2));
+        shadowGrad.addColorStop(0, 'rgba(14, 3, 5, 0.48)');
+        shadowGrad.addColorStop(0.55, 'rgba(14, 3, 5, 0.16)');
+        shadowGrad.addColorStop(1, 'rgba(14, 3, 5, 0)');
         ctx.fillStyle = shadowGrad;
-        ctx.fillRect(minX - 2, minY - 2, cavityW + 4, cavityH * 0.46);
+        ctx.fillRect(minX - 2, minY - 2, cavityW + 4, Math.max(5, cavityH * 0.22));
 
-        const cornerPocket = ctx.createRadialGradient(cx, cy, cavityW * 0.24, cx, cy, cavityW * 0.56);
+        const cornerPocket = ctx.createRadialGradient(cx, cy, cavityW * 0.3, cx, cy, cavityW * 0.56);
         cornerPocket.addColorStop(0, 'rgba(0, 0, 0, 0)');
-        cornerPocket.addColorStop(1, 'rgba(7, 2, 3, 0.78)');
+        cornerPocket.addColorStop(1, 'rgba(7, 2, 3, 0.68)');
         ctx.fillStyle = cornerPocket;
         ctx.fillRect(minX - 2, minY - 2, cavityW + 4, cavityH + 4);
 
@@ -4052,7 +4108,7 @@
       }
 
       function renderInnerLipBlend(deformed, openAlpha) {
-        // Post-mesh feathered mucosa shading along the subdivided inner lip edge so photo lips fold organically
+        // Subtle wet-mucosa lip contact transition (no heavy dark cartoon outline)
         const upperInner =
           lipMeshLoops && lipMeshLoops.upperInnerIds
             ? lipMeshLoops.upperInnerIds.map((vid) => deformed[vid]).filter(Boolean)
@@ -4081,36 +4137,24 @@
           ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
         };
 
-        // Wide feathered mucosa gradient band hiding affine lip-edge texels
-        ctx.globalAlpha = openAlpha * 0.52;
-        ctx.shadowColor = 'rgba(12, 3, 5, 0.72)';
-        ctx.shadowBlur = 6;
-        ctx.strokeStyle = `rgba(${Math.round(upRef.r * 0.52)}, ${Math.round(upRef.g * 0.34)}, ${Math.round(upRef.b * 0.36)}, 0.78)`;
-        ctx.lineWidth = Math.max(2.6, faceMetrics.faceHeight * 0.0085);
+        // Delicate natural mucosa inner rim
+        ctx.globalAlpha = openAlpha * 0.32;
+        ctx.shadowColor = 'rgba(18, 4, 6, 0.35)';
+        ctx.shadowBlur = 2.2;
+        ctx.strokeStyle = `rgba(${Math.round(upRef.r * 0.72)}, ${Math.round(upRef.g * 0.46)}, ${Math.round(upRef.b * 0.48)}, 0.72)`;
+        ctx.lineWidth = Math.max(1.2, faceMetrics.faceHeight * 0.0048);
         traceSmoothOpenCurve(upperInner);
         ctx.stroke();
 
-        ctx.strokeStyle = `rgba(${Math.round(loRef.r * 0.56)}, ${Math.round(loRef.g * 0.36)}, ${Math.round(loRef.b * 0.38)}, 0.74)`;
-        ctx.lineWidth = Math.max(2.4, faceMetrics.faceHeight * 0.0075);
-        traceSmoothOpenCurve(lowerInner);
-        ctx.stroke();
-
-        // Crisp subtle inner contact rim shadow
-        ctx.shadowBlur = 2;
-        ctx.globalAlpha = openAlpha * 0.78;
-        ctx.strokeStyle = `rgba(${Math.round(upRef.r * 0.35)}, ${Math.round(upRef.g * 0.2)}, ${Math.round(upRef.b * 0.22)}, 0.72)`;
-        ctx.lineWidth = Math.max(1.3, faceMetrics.faceHeight * 0.0042);
-        traceSmoothOpenCurve(upperInner);
-        ctx.stroke();
-
-        ctx.strokeStyle = `rgba(${Math.round(loRef.r * 0.4)}, ${Math.round(loRef.g * 0.24)}, ${Math.round(loRef.b * 0.26)}, 0.65)`;
+        ctx.strokeStyle = `rgba(${Math.round(loRef.r * 0.76)}, ${Math.round(loRef.g * 0.48)}, ${Math.round(loRef.b * 0.5)}, 0.68)`;
+        ctx.lineWidth = Math.max(1.1, faceMetrics.faceHeight * 0.0042);
         traceSmoothOpenCurve(lowerInner);
         ctx.stroke();
 
         const midLo = lowerInner[Math.floor(lowerInner.length / 2)];
         if (midLo && openAlpha > 0.2) {
           ctx.shadowBlur = 0;
-          ctx.globalAlpha = openAlpha * 0.22;
+          ctx.globalAlpha = openAlpha * 0.18;
           ctx.fillStyle = 'rgba(255, 236, 232, 0.45)';
           ctx.beginPath();
           ctx.ellipse(midLo.x, midLo.y + faceMetrics.faceHeight * 0.011, faceMetrics.mouthWidth * 0.16, faceMetrics.faceHeight * 0.004, 0, 0, Math.PI * 2);
