@@ -19,13 +19,19 @@ const ttsAi = new GoogleGenAI({
 
 type VoiceGender = 'male' | 'female';
 type AgeGroup = '14' | '17' | '25' | '40' | '65';
-type EmotionType = 'natural' | 'happy' | 'serious' | 'excited';
+type EmotionType = 'natural' | 'happy' | 'serious' | 'excited' | 'angry';
 
 const EMOTION_MODIFIERS: Record<EmotionType, string> = {
-  natural: 'Natural relaxed conversational emotion.',
-  happy: 'Warm smiling cheerful emotion, friendly uplifted tone.',
-  serious: 'Serious focused calm emotion, steady authoritative pacing.',
-  excited: 'Enthusiastic lively expressive emotion, bright energetic emphasis.',
+  natural:
+    'Natural expressive conversational Brazilian Portuguese emotion, warm lively intonation and clear vocal inflection.',
+  happy:
+    'Clearly cheerful, beaming, smiling voice with bright uplifted pitch, warm melodic phrasing, and unmistakable joyful energy.',
+  serious:
+    'Deep, serious, solemn and authoritative tone with steady lower-pitched emphasis, firm gravitas, and deliberate pacing.',
+  excited:
+    'Joyful, bright, cheerful and energetic Brazilian Portuguese delivery with enthusiastic warm melody, lively uplifted pitch, and vibrant emphasis.',
+  angry:
+    'Intense, angry, stern and forceful Brazilian Portuguese voice with sharp heated emphasis, tight tense cadence, and unmistakable anger.',
 };
 
 interface VoiceProfile {
@@ -148,6 +154,26 @@ async function startServer() {
       const rawEmotion = typeof req.body?.emotion === 'string' ? req.body.emotion : 'natural';
       const emotion: EmotionType =
         rawEmotion in EMOTION_MODIFIERS ? (rawEmotion as EmotionType) : 'natural';
+      const rawIntensity = Number(req.body?.emotionIntensity);
+      const emotionIntensity = Number.isFinite(rawIntensity)
+        ? Math.min(2.2, Math.max(0.5, rawIntensity))
+        : 1.3;
+      const intensityTier =
+        emotionIntensity >= 1.6
+          ? 'intense'
+          : emotionIntensity >= 1.2
+            ? 'expressive'
+            : emotionIntensity < 0.85
+              ? 'subtle'
+              : 'normal';
+      const intensityPrompt =
+        intensityTier === 'intense'
+          ? 'Strongly amplified vocal emotion with wide dynamic pitch range and vivid expressive emphasis.'
+          : intensityTier === 'expressive'
+            ? 'Richly expressive vocal delivery with generous pitch movement and clear emotional coloring.'
+            : intensityTier === 'subtle'
+              ? 'Gentle understated emotional coloring.'
+              : '';
 
       if (!text) {
         res.status(400).json({ error: 'Digite um texto para o retrato falar.' });
@@ -173,7 +199,7 @@ async function startServer() {
         return;
       }
 
-      const cacheKey = `${ageId}|${gender}|${emotion}|${text}`;
+      const cacheKey = `${ageId}|${gender}|${emotion}|${intensityTier}|${text}`;
       const cachedWav = ttsCache.get(cacheKey);
       if (cachedWav) {
         res.setHeader('Content-Type', 'audio/wav');
@@ -191,7 +217,7 @@ async function startServer() {
               {
                 text,
                 speechMetadata: {
-                  style: `${profile.style} ${EMOTION_MODIFIERS[emotion]}`,
+                  style: [profile.style, EMOTION_MODIFIERS[emotion], intensityPrompt].filter(Boolean).join(' '),
                 },
               },
             ],

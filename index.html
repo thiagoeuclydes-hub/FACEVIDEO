@@ -514,6 +514,15 @@
         color: var(--text-primary);
       }
 
+      .emotion-segmented {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      .emotion-segmented .seg-btn {
+        padding: 6px 4px;
+        font-size: 0.775rem;
+      }
+
       /* Typing / TTS Pane */
       .tts-pane {
         display: flex;
@@ -1097,36 +1106,63 @@
 
           <div class="field-group">
             <span class="field-label">Expressão do rosto e voz</span>
-            <div class="segmented" style="grid-template-columns: repeat(4, 1fr);" role="radiogroup" aria-label="Expressão facial">
+            <div class="segmented emotion-segmented" role="radiogroup" aria-label="Expressão facial">
               <button type="button" class="seg-btn" data-emotion="natural" role="radio" aria-checked="true">
                 Natural
               </button>
               <button type="button" class="seg-btn" data-emotion="happy" role="radio" aria-checked="false">
                 Sorriso
               </button>
+              <button type="button" class="seg-btn" data-emotion="excited" role="radio" aria-checked="false">
+                Alegre
+              </button>
               <button type="button" class="seg-btn" data-emotion="serious" role="radio" aria-checked="false">
                 Sério
               </button>
-              <button type="button" class="seg-btn" data-emotion="excited" role="radio" aria-checked="false">
-                Animado
+              <button type="button" class="seg-btn" data-emotion="angry" role="radio" aria-checked="false">
+                Raiva
               </button>
             </div>
           </div>
 
           <div class="slider-field">
+            <label class="slider-label" for="emotionGainSlider">
+              <span>Expressão</span>
+              <span class="slider-val" id="emotionGainVal">1.3x</span>
+            </label>
+            <input type="range" id="emotionGainSlider" min="0.5" max="2.2" step="0.1" value="1.3" />
+          </div>
+
+          <div class="slider-field">
             <label class="slider-label" for="mouthGainSlider">
-              <span>Expressividade da boca e queixo</span>
+              <span>Boca</span>
               <span class="slider-val" id="mouthGainVal">1.0x</span>
             </label>
-            <input type="range" id="mouthGainSlider" min="0.4" max="1.8" step="0.1" value="1.0" />
+            <input type="range" id="mouthGainSlider" min="0.4" max="2.2" step="0.1" value="1.0" />
+          </div>
+
+          <div class="slider-field">
+            <label class="slider-label" for="jawGainSlider">
+              <span>Queixo</span>
+              <span class="slider-val" id="jawGainVal">1.0x</span>
+            </label>
+            <input type="range" id="jawGainSlider" min="0" max="2.2" step="0.1" value="1.0" />
           </div>
 
           <div class="slider-field">
             <label class="slider-label" for="breathSlider">
-              <span>Respiração (tórax) e mov. da cabeça</span>
+              <span>Respiração (tórax)</span>
               <span class="slider-val" id="breathVal">1.0x</span>
             </label>
-            <input type="range" id="breathSlider" min="0" max="2.0" step="0.1" value="1.0" />
+            <input type="range" id="breathSlider" min="0" max="2.2" step="0.1" value="1.0" />
+          </div>
+
+          <div class="slider-field">
+            <label class="slider-label" for="headGainSlider">
+              <span>Movimento da cabeça</span>
+              <span class="slider-val" id="headGainVal">1.0x</span>
+            </label>
+            <input type="range" id="headGainSlider" min="0" max="2.2" step="0.1" value="1.0" />
           </div>
 
           <label class="checkbox-row">
@@ -1223,7 +1259,9 @@
 
         jawOval: [172, 136, 150, 149, 176, 148, 152, 377, 400, 378, 379, 365, 397],
         upperOval: [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109],
-        noseBridge: [168, 6, 197, 5, 4, 1, 2, 98, 327, 116, 345, 50, 280, 195, 9, 151, 108, 69, 104, 68, 337, 299, 333, 298, 100, 47, 126, 209, 49, 131, 134, 51, 329, 277, 355, 429, 279, 360, 363, 281],
+        noseBridge: [168, 6, 197, 5, 4, 1, 195, 9, 151, 108, 69, 104, 68, 337, 299, 333, 298, 100, 47, 126, 131, 134, 51, 329, 277, 355, 360, 363, 281],
+        alarWings: [98, 327, 49, 279, 209, 429, 2, 129, 358],
+        cheekApples: [116, 345, 50, 280, 101, 330, 118, 347, 117, 346],
         perioralCheeks: [
           57, 43, 106, 182, 83, 18, 313, 406, 335, 273, 287, 410, 322, 391, 393, 164, 167, 165, 92, 186,
           205, 425, 187, 411, 207, 427, 212, 432, 200, 199, 175, 171, 140, 170, 169, 135, 396, 369, 395, 394, 364,
@@ -1289,10 +1327,16 @@
       const voiceDbLabel = document.getElementById('voiceDbLabel');
 
       const emotionButtons = Array.from(document.querySelectorAll('[data-emotion]'));
+      const emotionGainSlider = document.getElementById('emotionGainSlider');
+      const emotionGainVal = document.getElementById('emotionGainVal');
       const mouthGainSlider = document.getElementById('mouthGainSlider');
       const mouthGainVal = document.getElementById('mouthGainVal');
+      const jawGainSlider = document.getElementById('jawGainSlider');
+      const jawGainVal = document.getElementById('jawGainVal');
       const breathSlider = document.getElementById('breathSlider');
       const breathVal = document.getElementById('breathVal');
+      const headGainSlider = document.getElementById('headGainSlider');
+      const headGainVal = document.getElementById('headGainVal');
       const autoBlinkToggle = document.getElementById('autoBlinkToggle');
       const autoStopRecordToggle = document.getElementById('autoStopRecordToggle');
 
@@ -1365,10 +1409,12 @@
       let voiceSmooth = 0;
       let speechEnergySlow = 0;
       let speechPeakEnv = 0.22;
-      let smileTarget = 0;
-      let smileCurrent = 0;
-      let browBiasTarget = 0;
-      let browBiasCurrent = 0;
+      let smileTarget = 0.08;
+      let smileCurrent = 0.08;
+      let browBiasTarget = 0.05;
+      let browBiasCurrent = 0.05;
+      let angerTarget = 0;
+      let angerCurrent = 0;
       let currentEmotion = 'natural';
 
       // Active blended viseme parameters + 2nd-order spring velocities for organic coarticulation
@@ -1409,8 +1455,11 @@
       let nextBlinkAt = performance.now() + 2600;
       let doubleBlinkQueued = false;
 
+      let emotionGain = 1.3;
       let mouthGain = 1.0;
+      let jawGain = 1.0;
       let breathGain = 1.0;
+      let headGain = 1.0;
       let autoBlinkEnabled = true;
 
       // Recording State (MediaRecorder)
@@ -1962,6 +2011,8 @@
         addGroup(IDX.leftBrow, 'leftBrow');
         addGroup(IDX.rightBrow, 'rightBrow');
         addGroup(IDX.noseBridge, 'anchor');
+        addGroup(IDX.alarWings, 'alarWing');
+        addGroup(IDX.cheekApples, 'cheekApple');
         addGroup(IDX.perioralCheeks, 'perioral');
         addGroup(IDX.jawOval, 'jaw');
         addGroup(IDX.upperOval, 'upperHead');
@@ -2625,8 +2676,15 @@
         }
       }
 
+      function getEmotionIntensityTier() {
+        if (emotionGain >= 1.6) return 'intense';
+        if (emotionGain >= 1.2) return 'expressive';
+        if (emotionGain < 0.85) return 'subtle';
+        return 'normal';
+      }
+
       function getCurrentTtsKey() {
-        return `${ttsTextInput.value.trim()}|${ttsVoiceSelect.value}|${ttsGender}|${currentEmotion}`;
+        return `${ttsTextInput.value.trim()}|${ttsVoiceSelect.value}|${ttsGender}|${currentEmotion}|${getEmotionIntensityTier()}`;
       }
 
       async function generateAndSpeakTts(autoPlayArg = true) {
@@ -2658,7 +2716,13 @@
           const response = await fetch('/api/tts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, ageId, gender: ttsGender, emotion: currentEmotion }),
+            body: JSON.stringify({
+              text,
+              ageId,
+              gender: ttsGender,
+              emotion: currentEmotion,
+              emotionIntensity: emotionGain,
+            }),
           });
 
           if (!response.ok) {
@@ -3252,26 +3316,41 @@
       function blendVisemeState(target, energyFactor, dtMs = 16.6, nowMs = performance.now()) {
         const dtSec = clamp(dtMs * 0.001, 0.004, 0.05);
         const safeEnergy = Number.isFinite(energyFactor) ? energyFactor : 0;
-        const gain = clamp(safeEnergy * mouthGain, 0, 1.65);
+        const emotionArtMul =
+          currentEmotion === 'excited'
+            ? lerp(1.0, 1.12, clamp(emotionGain / 1.5, 0.3, 1.2))
+            : currentEmotion === 'angry'
+              ? lerp(1.0, 1.08, clamp(emotionGain / 1.5, 0.3, 1.2))
+              : currentEmotion === 'happy'
+                ? lerp(1.0, 1.05, clamp(emotionGain / 1.5, 0.3, 1.2))
+                : 1.0;
+        const gain = clamp(safeEnergy * mouthGain * emotionArtMul, 0, 1.85);
+        const jawGainScaled = clamp(safeEnergy * jawGain * emotionArtMul, 0, 1.85);
 
-        if (gain >= 0.055) {
+        if (gain >= 0.055 || jawGainScaled >= 0.055) {
           lastVoiceActiveAt = nowMs;
         }
-        const coartTail = nowMs - lastVoiceActiveAt < 90 && gain > 0.01;
-        const isPause = (gain < 0.05 && !coartTail) || !target;
+        const coartTail = nowMs - lastVoiceActiveAt < 90 && (gain > 0.01 || jawGainScaled > 0.01);
+        const isPause = (gain < 0.05 && jawGainScaled < 0.05 && !coartTail) || !target;
         const effTarget = isPause ? VISEMES.REST : target;
 
-        // Soft-knee compressor prevents loud syllables from blowing open into a giant screaming cavern
-        const rawScale = isPause ? 0 : clamp(0.18 + gain * 0.86 + (coartTail ? 0.1 : 0), 0.16, 1.5);
+        // Soft-knee compressor keeps mouth and jaw expressive without blowing open unnaturally
+        const rawScale = isPause ? 0 : clamp(0.18 + gain * 0.86 + (coartTail ? 0.1 : 0), 0.16, 1.55);
         const activeScale = rawScale / (1 + Math.max(0, rawScale - 0.82) * 0.42);
+        const jawRawScale =
+          isPause || jawGain <= 0.01
+            ? 0
+            : clamp(0.18 + jawGainScaled * 0.86 + (coartTail ? 0.1 : 0), 0.16, 1.55);
+        const jawActiveScale =
+          jawGain <= 0.01 ? 0 : jawRawScale / (1 + Math.max(0, jawRawScale - 0.82) * 0.42);
 
         // Asymmetric natural muscle springs: crisp bilabial closure, fluid organic vowel release
         const isClosing = isPause || effTarget.lipOpen <= 0.02;
         const lipOmega = isClosing ? 23 : 17.5;
         const shapeOmega = 16;
 
-        stepSpring('jawOpen', effTarget.jawOpen * activeScale, lipOmega, 0, 1.4, dtSec);
-        stepSpring('lipOpen', effTarget.lipOpen * activeScale, lipOmega, -0.15, 1.45, dtSec);
+        stepSpring('jawOpen', effTarget.jawOpen * jawActiveScale, lipOmega, 0, 1.55, dtSec);
+        stepSpring('lipOpen', effTarget.lipOpen * activeScale, lipOmega, -0.15, 1.55, dtSec);
         stepSpring('width', effTarget.width * clamp(activeScale, 0, 1.18), shapeOmega, -0.55, 0.65, dtSec);
         stepSpring('upperLipCurl', effTarget.upperLipCurl * clamp(activeScale, 0, 1.25), shapeOmega, -0.3, 0.8, dtSec);
         stepSpring('lowerLipTuck', effTarget.lowerLipTuck * clamp(activeScale, 0, 1.2), 21, -0.18, 1.1, dtSec);
@@ -3308,6 +3387,7 @@
           blendVisemeState(VISEMES.REST, 0, dtMs, nowMs);
           smileCurrent = lerp(smileCurrent, smileTarget, 0.08);
           browBiasCurrent = lerp(browBiasCurrent, browBiasTarget, 0.08);
+          angerCurrent = lerp(angerCurrent, angerTarget, 0.08);
           voiceMeterFill.style.width = `${Math.round(voiceSmooth * 100)}%`;
           voiceDbLabel.textContent = `${Math.round(voiceSmooth * 100)}%`;
           visemeStatus.textContent = 'Boca: Repouso';
@@ -3422,10 +3502,15 @@
         voiceSmooth = lerp(voiceSmooth, meterVal, 0.38);
         speechEnergySlow = lerp(speechEnergySlow, meterVal, 0.14);
 
-        const targetBrow = clamp((syllableAmp - 0.22) * 0.82, 0, 1);
-        browLift = lerp(browLift, targetBrow, 0.15);
-        smileCurrent = lerp(smileCurrent, smileTarget, 0.08);
-        browBiasCurrent = lerp(browBiasCurrent, browBiasTarget, 0.08);
+        const targetBrow = clamp(
+          (syllableAmp - 0.14) * 1.12 * (currentEmotion === 'excited' ? 1.25 : 1),
+          0,
+          1.35
+        );
+        browLift = lerp(browLift, targetBrow, 0.17);
+        smileCurrent = lerp(smileCurrent, smileTarget, 0.1);
+        browBiasCurrent = lerp(browBiasCurrent, browBiasTarget, 0.1);
+        angerCurrent = lerp(angerCurrent, angerTarget, 0.1);
 
         const pct = Math.round(clamp(voiceSmooth, 0, 1) * 100);
         voiceMeterFill.style.width = `${pct}%`;
@@ -3505,33 +3590,45 @@
         const breathEffort = clamp(rawBreath * breathDepth + speechEnergySlow * 0.18, 0, 1.25);
         const chestRiseY = -(breathEffort - 0.15) * s * 0.062 * breathGain;
         const chestExpandX = (breathEffort - 0.15) * s * 0.026 * breathGain;
-        const headBreathLiftY = chestRiseY * 0.32;
+        const headBreathLiftY = chestRiseY * 0.32 * clamp(headGain, 0, 1.6);
 
         // Smooth side-to-side head sway, tilt (roll) and continuous 3D yaw (idle + conversational emphasis)
+        const emotionHeadMul =
+          (currentEmotion === 'excited'
+            ? 1.22
+            : currentEmotion === 'angry'
+              ? 1.12
+              : currentEmotion === 'serious'
+                ? 0.82
+                : 1.0) * lerp(1.0, emotionGain, 0.35);
+        const effHeadGain = headGain * emotionHeadMul;
         const idleSideWave = 0.68 * Math.sin(sec * 0.88) + 0.32 * Math.sin(sec * 0.43 + 1.4);
         const speechSideWave = Math.sin(sec * 1.68 + 0.35) * speechEnergySlow;
-        const sideFactor = (idleSideWave * (1.0 + speechEnergySlow * 0.65) + speechSideWave * 0.72) * breathGain;
+        const sideFactor = (idleSideWave * (1.0 + speechEnergySlow * 0.65) + speechSideWave * 0.72) * effHeadGain;
 
-        const headRoll = sideFactor * 0.052 + Math.sin(sec * 0.58 + 2.1) * 0.014 * breathGain;
+        const headRoll = sideFactor * 0.052 + Math.sin(sec * 0.58 + 2.1) * 0.014 * effHeadGain;
         const headSwayX = sideFactor * s * 0.02;
         const yawWave =
-          (0.65 * Math.sin(sec * 0.76 + 0.45) + 0.35 * Math.sin(sec * 1.48 - 0.2) * speechEnergySlow) * breathGain;
+          (0.65 * Math.sin(sec * 0.76 + 0.45) + 0.35 * Math.sin(sec * 1.48 - 0.2) * speechEnergySlow) * effHeadGain;
         const headYawPx = yawWave * s * 0.022;
 
-        const idleNodY = Math.sin(sec * 0.64 + 0.7) * s * 0.006 * breathGain;
+        const idleNodY = Math.sin(sec * 0.64 + 0.7) * s * 0.006 * effHeadGain;
         const speechNodY =
-          (speechEnergySlow * 0.013 * s + Math.sin(sec * 2.85) * 0.01 * s * speechEnergySlow) * breathGain;
+          (speechEnergySlow * 0.014 * s + Math.sin(sec * 2.85) * 0.011 * s * speechEnergySlow) * effHeadGain;
         const headPitchY = headBreathLiftY + idleNodY + speechNodY;
 
-        const openPx = visemeState.lipOpen * s * 0.145;
-        const jawPx = visemeState.jawOpen * s * 0.128;
+        const eg = emotionGain;
+        const microSpeechVar = 1 + Math.sin(sec * 2.4) * 0.028 * speechEnergySlow;
+        const openPx = visemeState.lipOpen * s * 0.145 * microSpeechVar;
+        const jawPx = visemeState.jawOpen * s * 0.128 * microSpeechVar;
         const spreadPx = visemeState.width * mw * 0.22;
         const puckerPx = visemeState.pucker * mw * 0.18;
-        const upperCurlPx = visemeState.upperLipCurl * s * 0.032;
+        const upperCurlPx = visemeState.upperLipCurl * s * 0.034;
         const lowerTuckPx = visemeState.lowerLipTuck * s * 0.026;
-        const browPx = browLift * s * 0.018 + browBiasCurrent * s * 0.022;
-        const smileCornerLift = smileCurrent * s * 0.024;
-        const smileCornerWiden = smileCurrent * mw * 0.055;
+        const browPx = browLift * s * 0.028 * eg + browBiasCurrent * s * 0.036 * eg;
+        const smileCornerLift = smileCurrent * s * 0.038 * eg;
+        const smileCornerWiden = smileCurrent * mw * 0.082 * eg;
+        faceMetrics.lastHeadYawPx = headYawPx;
 
         const leftUpperY = landmarks[159].y;
         const leftLowerY = landmarks[145].y;
@@ -3598,7 +3695,8 @@
               const radialFace = Math.pow(clamp(1 - dxNorm * dxNorm, 0, 1), 1.12);
               const dyNorm = (v.y - noseTipY) / (s * 0.78 + 1e-5);
               const vertDome = clamp(1 - dyNorm * dyNorm * 0.45, 0.48, 1.0);
-              const noseBoost = v.role === 'anchor' && Math.abs(v.y - noseTipY) < s * 0.22 ? 0.22 : 0;
+              const noseBoost =
+                (v.role === 'anchor' || v.role === 'alarWing') && Math.abs(v.y - noseTipY) < s * 0.22 ? 0.22 : 0;
               zDepth = clamp(radialFace * vertDome * 0.72 + noseBoost * radialFace, 0, 1.0);
             }
 
@@ -3623,7 +3721,7 @@
             }
           }
 
-          // 2. Eyelid blinking (upper lid descends ~82%, lower lid rises ~18%)
+          // 2. Eyelid blinking + subtle vocal eye expressiveness & Duchenne cheek-eye squint
           if (blinkAmount > 0.001) {
             if (v.role === 'leftEyeUpper') {
               const targetY = lerp(v.y, leftLowerY, 0.82);
@@ -3642,20 +3740,58 @@
             } else if (v.role === 'rightEyeCrease') {
               dy += (rightLowerY - rightUpperY) * 0.25 * blinkAmount;
             }
-          } else if (smileCurrent > 0.05) {
-            // Subtle Duchenne lower-lid cheek lift when smiling
-            if (v.role === 'leftEyeLower' || v.role === 'rightEyeLower') {
-              dy -= smileCurrent * s * 0.0065;
+          } else {
+            if (v.role === 'leftEyeUpper' || v.role === 'rightEyeUpper') {
+              const lidFocus = browBiasCurrent < 0 ? -browBiasCurrent * s * 0.0055 * eg : -browBiasCurrent * s * 0.0045 * eg;
+              dy -= browLift * s * 0.0068 * eg;
+              dy += lidFocus + angerCurrent * s * 0.0045 * eg;
+            } else if (v.role === 'leftEyeLower' || v.role === 'rightEyeLower') {
+              const excitedOpen = Math.max(0, browBiasCurrent - 0.65) * s * 0.003 * eg;
+              dy -=
+                Math.max(0, smileCurrent) * s * 0.0135 * eg +
+                angerCurrent * s * 0.0055 * eg +
+                speechEnergySlow * s * 0.004 * eg -
+                excitedOpen;
             }
           }
 
-          // 3. Eyebrows lift/settle with speech emphasis and expression
+          // 3. Asymmetric arched eyebrows & serious/angry glabella V-furrow
           if (v.role === 'leftBrow' || v.role === 'rightBrow') {
-            dy -= browPx;
+            const relFromCenter = clamp(Math.abs(v.x - pivotX) / (io * 0.88 + 1e-5), 0, 1);
+            const archWeight = lerp(1.28, 0.72, relFromCenter);
+            dy -= browPx * archWeight;
             dy += blinkAmount * s * 0.004;
+            if (browBiasCurrent < -0.05 && relFromCenter < 0.72) {
+              // Inner-brow draw inward & downward V-furrow when serious/angry
+              const innerFactor = 1 - relFromCenter / 0.72;
+              dx -= Math.sign(v.x - pivotX) * Math.abs(browBiasCurrent) * s * (0.014 + angerCurrent * 0.008) * eg * innerFactor;
+              dy += Math.abs(browBiasCurrent) * s * (0.008 + angerCurrent * 0.012) * eg * innerFactor;
+            }
+            if (angerCurrent > 0.02 && relFromCenter > 0.62) {
+              // Outer brow tilts slightly up to accentuate intense angry scowl angle
+              dy -= angerCurrent * s * 0.006 * eg * (relFromCenter - 0.62);
+            }
           }
 
-          // 4. 12-Viseme Mouth, Perioral Cheeks & Jaw articulation + smile expression
+          // 3b. Alar nostril wings & cheekbone apples move organically with speech & expression
+          if (v.role === 'alarWing') {
+            const sideSign = Math.abs(v.x - pivotX) > 2 ? Math.sign(v.x - pivotX) : 0;
+            const flareAmt =
+              (Math.max(0, smileCurrent) * 0.55 +
+                angerCurrent * 0.75 +
+                Math.max(0, visemeState.upperLipCurl) * 0.4 +
+                speechEnergySlow * 0.24) *
+              eg;
+            dx += sideSign * s * 0.0095 * flareAmt;
+            dy -= s * 0.006 * flareAmt + Math.max(0, openPx) * 0.032;
+          } else if (v.role === 'cheekApple') {
+            const sideSign = Math.sign(v.x - pivotX);
+            const liftAmt = (smileCurrent * 0.95 + Math.max(0, visemeState.width) * 0.38 + speechEnergySlow * 0.2) * eg;
+            dy -= s * 0.022 * liftAmt;
+            dx += sideSign * s * 0.012 * liftAmt;
+          }
+
+          // 4. 12-Viseme Mouth, Perioral Cheeks & Jaw articulation + smile/angry expression
           if (v.role === 'innerLip' || v.role === 'midLip' || v.role === 'outerLip') {
             const relX = (v.x - faceMetrics.mouthCenterX) / (mw * 0.5 + 1e-5);
             const absRelX = clamp(Math.abs(relX), 0, 1);
@@ -3666,25 +3802,33 @@
               v.lipRegion ||
               (lipCornerSet.has(v.mpIdx) ? 'corner' : upperLipSet.has(v.mpIdx) ? 'upper' : 'lower');
 
+            // Subtle natural organic asymmetry (~1.5%) avoids synthetic mirrored stiffness
+            const asymMul = 1 + relX * 0.016;
+
             // Corner widening (EE, CDGK) vs gentle rounding (O, U, Q, W)
             const cornerPull = relX * (spreadPx + smileCornerWiden - puckerPx * 0.54);
             dx += cornerPull * lerp(1.0, 0.9, innerBlend);
-            dy -= Math.pow(absRelX, 1.45) * smileCornerLift;
+            dy -= Math.pow(absRelX, 1.32) * smileCornerLift;
 
-            // Round out mid-lip ring vertically when puckering (O, U, Q, W)
-            const puckerFlare = visemeState.pucker * s * 0.011 * centerWeight;
+            // Pout/protrude outer vermilion softly when puckering (O, U, Q, W)
+            const puckerFlare = visemeState.pucker * s * 0.012 * centerWeight * lerp(1.22, 0.72, innerBlend);
+            const smileUpperLift = Math.max(0, smileCurrent) * s * 0.007 * eg * centerWeight;
+            const angryUpperSnarl = angerCurrent * s * 0.004 * eg * centerWeight * (1 - absRelX * 0.4);
 
             if (region === 'corner') {
               dy += Math.max(0, openPx) * 0.2;
             } else if (region === 'upper') {
-              // Upper lip lifts and curls gently to reveal upper teeth naturally
-              const innerMul = lerp(0.92, 1.08, innerBlend);
-              dy -= (openPx * 0.25 + upperCurlPx * 1.05 + puckerFlare) * centerWeight * innerMul;
+              // Inner upper rim lifts/everts smoothly ahead of outer border to reveal upper teeth naturally
+              const innerMul = lerp(0.76, 1.12, innerBlend);
+              dy -=
+                (openPx * 0.25 + upperCurlPx * 1.05 + puckerFlare) * centerWeight * innerMul * asymMul +
+                smileUpperLift +
+                angryUpperSnarl;
             } else if (region === 'lower') {
               // Lower lip follows jaw hinge cleanly without over-pinching
               const tuckMul = lerp(0.7, 1.12, innerBlend);
-              const dropMul = lerp(0.95, 1.03, innerBlend);
-              dy += (openPx * 0.77 * dropMul + puckerFlare * 1.05 - lowerTuckPx * tuckMul) * centerWeight;
+              const dropMul = lerp(0.95, 1.04, innerBlend);
+              dy += (openPx * 0.77 * dropMul + puckerFlare * 1.08 - lowerTuckPx * tuckMul) * centerWeight * asymMul;
             }
           } else if (v.role === 'perioral') {
             // Smooth continuous 2D elastic deformation field across philtrum, cheeks, nasolabial folds & chin
@@ -3692,14 +3836,17 @@
             const mouthY = faceMetrics.mouthCenterY;
             const noseBaseY = landmarks[2] ? landmarks[2].y : mouthY - s * 0.08;
             const relX = clamp((v.x - mouthX) / (mw * 1.18 + 1e-5), -1, 1);
-            const horizFalloff = Math.pow(Math.max(0, 1 - Math.abs(v.x - mouthX) / (mw * 1.48 + 1e-5)), 1.12);
+            const horizFalloff = Math.pow(Math.max(0, 1 - Math.abs(v.x - mouthX) / (mw * 1.52 + 1e-5)), 1.08);
+            const lateralCheekMask = smoothstep(0.32, 0.82, Math.abs(relX));
 
             if (v.y < mouthY) {
               const upT = clamp((mouthY - v.y) / Math.max(8, mouthY - noseBaseY), 0, 1);
-              const upW = Math.pow(1 - upT, 1.35) * horizFalloff;
-              dy -= (openPx * 0.14 + upperCurlPx * 0.42) * upW;
-              dy -= Math.pow(Math.abs(relX), 1.15) * smileCornerLift * 0.52 * (1 - upT * 0.6);
-              dx += relX * (spreadPx * 0.3 + smileCornerWiden * 0.46 - puckerPx * 0.26) * (1 - upT * 0.65);
+              const upW = Math.pow(1 - upT, 1.32) * horizFalloff;
+              dy -= (openPx * 0.14 + upperCurlPx * 0.44) * upW;
+              // Nasolabial cheek fold lifts subtly on smiles and wide vowels
+              dy -= (smileCornerLift * 0.62 + Math.max(0, spreadPx) * 0.18) * lateralCheekMask * (1 - upT * 0.45);
+              dy -= Math.pow(Math.abs(relX), 1.15) * smileCornerLift * 0.45 * (1 - upT * 0.6);
+              dx += relX * (spreadPx * 0.32 + smileCornerWiden * 0.48 - puckerPx * 0.26) * (1 - upT * 0.6);
             } else {
               const downT = clamp((v.y - mouthY) / Math.max(10, chinY - mouthY), 0, 1.15);
               const lipToJawDrop = lerp(openPx * 0.8, jawPx * 0.96, smoothstep(0.05, 0.55, downT));
@@ -3808,11 +3955,16 @@
         const rightX = cx + totalW * 0.5;
         const envLit = clamp(lit * 1.06, 0.78, 1.08);
         const lipWarm = faceMetrics.upperLipColor || { r: 165, g: 105, b: 95 };
+        const cheekWB = faceMetrics.cheekColor || { r: 200, g: 165, b: 145 };
+        const wbMean = Math.max(1, (cheekWB.r + cheekWB.g + cheekWB.b) / 3);
+        const wbR = clamp(cheekWB.r / wbMean, 0.88, 1.12);
+        const wbG = clamp(cheekWB.g / wbMean, 0.9, 1.06);
+        const wbB = clamp(cheekWB.b / wbMean, 0.82, 1.08);
 
-        // Natural warm human enamel palette (subtle ivory, never flat neon white)
-        const baseR = Math.round(lerp(236, lipWarm.r + 68, 0.12) * envLit);
-        const baseG = Math.round(lerp(231, lipWarm.g + 84, 0.1) * envLit);
-        const baseB = Math.round(lerp(220, lipWarm.b + 80, 0.08) * envLit);
+        // Natural warm human enamel palette calibrated to portrait lighting temperature
+        const baseR = Math.round(lerp(236 * lerp(1, wbR, 0.28), lipWarm.r + 68, 0.1) * envLit);
+        const baseG = Math.round(lerp(231 * lerp(1, wbG, 0.25), lipWarm.g + 84, 0.08) * envLit);
+        const baseB = Math.round(lerp(220 * lerp(1, wbB, 0.34), lipWarm.b + 80, 0.07) * envLit);
         const rowTone = isUpper ? 1.0 : 0.76;
 
         ctx.save();
@@ -4044,10 +4196,19 @@
         const cy = (minY + maxY) * 0.5;
         const lit = faceMetrics.lightingScale || 0.9;
         const lipRef = faceMetrics.lowerLipColor || { r: 155, g: 85, b: 82 };
+        const toothParallaxX = (faceMetrics.lastHeadYawPx || 0) * 0.24;
+
+        // Pad cavity clip 0.9px outward behind WebGL lip triangles to seal polygon seams completely
+        const paddedInner = innerPts.map((p) => {
+          const dx = p.x - cx;
+          const dy = p.y - cy;
+          const d = Math.hypot(dx, dy) || 1;
+          return { x: p.x + (dx / d) * 0.9, y: p.y + (dy / d) * 0.9 };
+        });
 
         ctx.save();
         ctx.globalAlpha = openAlpha;
-        traceSmoothClosedLoop(innerPts);
+        traceSmoothClosedLoop(paddedInner);
         ctx.clip();
 
         // 1. Deep oral cavity interior with soft mucosa edge
@@ -4062,31 +4223,31 @@
 
         // 2. Anatomical Tongue (behind lower teeth unless TH)
         if (!isThForward) {
-          drawAnatomicalTongue(cx, cy, minY, maxY, cavityW, cavityH, lit, lipRef);
+          drawAnatomicalTongue(cx - toothParallaxX * 0.8, cy, minY, maxY, cavityW, cavityH, lit, lipRef);
         }
 
-        // 3. Lower Teeth Row (anatomical fixed size, clipped cleanly behind lower lip)
+        // 3. Lower Teeth Row (anatomical fixed size, recessed parallax behind lower lip)
         if (visemeState.lowerTeethVis > 0.12 && cavityH > 4.5) {
           ctx.save();
           ctx.globalAlpha = openAlpha * clamp(visemeState.lowerTeethVis * 0.92, 0, 0.94);
           const lowerTeethH = Math.max(5.5, faceMetrics.faceHeight * 0.046);
           const lowerBaseY = maxY - lowerTeethH * lerp(0.45, 0.72, clamp(visemeState.lowerTeethVis, 0, 1));
-          drawTeethArch(cx, lowerBaseY, cavityW, lowerTeethH, false, lit);
+          drawTeethArch(cx - toothParallaxX, lowerBaseY, cavityW, lowerTeethH, false, lit);
           ctx.restore();
         }
 
         // 4. TH Tongue Blade protruding horizontally between upper & lower teeth
         if (isThForward) {
-          drawAnatomicalTongue(cx, cy, minY, maxY, cavityW, cavityH, lit, lipRef);
+          drawAnatomicalTongue(cx - toothParallaxX * 0.6, cy, minY, maxY, cavityW, cavityH, lit, lipRef);
         }
 
-        // 5. Upper Teeth Row (real anatomical incisor height, always clearly visible behind upper lip)
+        // 5. Upper Teeth Row (real anatomical incisor height + 3D depth parallax behind upper lip)
         if (visemeState.upperTeethVis > 0.06 && cavityH > 3) {
           ctx.save();
           ctx.globalAlpha = openAlpha * clamp(visemeState.upperTeethVis * 0.98, 0, 0.98);
           const upperTeethH = Math.max(7.2, faceMetrics.faceHeight * 0.058);
           const upperHideFrac = lerp(0.56, 0.16, clamp(visemeState.upperTeethVis, 0, 1));
-          drawTeethArch(cx, minY - upperTeethH * upperHideFrac, cavityW, upperTeethH, true, lit);
+          drawTeethArch(cx - toothParallaxX, minY - upperTeethH * upperHideFrac, cavityW, upperTeethH, true, lit);
           ctx.restore();
         }
 
@@ -4300,15 +4461,97 @@
             renderInnerLipBlend(deformed, cavityAlpha);
           }
 
-          // On bilabial B/M/P, draw subtle firm lip-contact crease shadow
+          // Subtle sculptural chin-crease & nasolabial shading coupled to jaw drop and smile
+          const chinShadAlpha = clamp(visemeState.jawOpen * 0.1 + Math.max(0, visemeState.lowerLipTuck) * 0.06, 0, 0.13);
+          if (chinShadAlpha > 0.015) {
+            const loOuter = deformed[mpIndexToVertex.get(17)];
+            const mentoMid = deformed[mpIndexToVertex.get(18)] || deformed[mpIndexToVertex.get(200)];
+            if (loOuter && mentoMid) {
+              const cGrad = ctx.createRadialGradient(
+                loOuter.x,
+                lerp(loOuter.y, mentoMid.y, 0.55),
+                1,
+                loOuter.x,
+                lerp(loOuter.y, mentoMid.y, 0.55),
+                faceMetrics.mouthWidth * 0.36
+              );
+              cGrad.addColorStop(0, `rgba(24, 10, 8, ${chinShadAlpha})`);
+              cGrad.addColorStop(1, 'rgba(24, 10, 8, 0)');
+              ctx.save();
+              ctx.fillStyle = cGrad;
+              ctx.beginPath();
+              ctx.ellipse(
+                loOuter.x,
+                lerp(loOuter.y, mentoMid.y, 0.55),
+                faceMetrics.mouthWidth * 0.38,
+                faceMetrics.faceHeight * 0.024,
+                0,
+                0,
+                Math.PI * 2
+              );
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          const nasoAlpha = clamp(
+            Math.max(0, smileCurrent) * 0.11 * emotionGain + Math.max(0, visemeState.width) * 0.045,
+            0,
+            0.15
+          );
+          if (nasoAlpha > 0.015) {
+            const drawNaso = (topIdx, midIdx, botIdx) => {
+              const p0 = deformed[mpIndexToVertex.get(topIdx)];
+              const p1 = deformed[mpIndexToVertex.get(midIdx)];
+              const p2 = deformed[mpIndexToVertex.get(botIdx)];
+              if (!p0 || !p1 || !p2) return;
+              ctx.save();
+              ctx.strokeStyle = `rgba(38, 16, 12, ${nasoAlpha})`;
+              ctx.lineWidth = Math.max(1.5, faceMetrics.faceHeight * 0.0085);
+              ctx.lineCap = 'round';
+              ctx.shadowColor = `rgba(38, 16, 12, ${nasoAlpha * 0.7})`;
+              ctx.shadowBlur = 4;
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+              ctx.stroke();
+              ctx.restore();
+            };
+            drawNaso(98, 203, 57);
+            drawNaso(327, 423, 287);
+          }
+
+          // Subtle glabella frown furrow shadow when expression is Serious or Raiva
+          const glabellaAlpha = clamp((-browBiasCurrent * 0.1 + angerCurrent * 0.07) * emotionGain, 0, 0.18);
+          if (glabellaAlpha > 0.02) {
+            const browL = deformed[mpIndexToVertex.get(107)];
+            const browR = deformed[mpIndexToVertex.get(336)];
+            const glabellaPt = deformed[mpIndexToVertex.get(9)] || deformed[mpIndexToVertex.get(168)];
+            if (browL && browR && glabellaPt) {
+              const gx = (browL.x + browR.x) * 0.5;
+              const gy = (browL.y + browR.y) * 0.5;
+              const gGrad = ctx.createRadialGradient(gx, gy, 1, gx, gy, faceMetrics.interOcular * 0.24);
+              gGrad.addColorStop(0, `rgba(28, 12, 10, ${glabellaAlpha})`);
+              gGrad.addColorStop(1, 'rgba(28, 12, 10, 0)');
+              ctx.save();
+              ctx.fillStyle = gGrad;
+              ctx.beginPath();
+              ctx.ellipse(gx, gy, faceMetrics.interOcular * 0.22, faceMetrics.faceHeight * 0.026, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          // On bilabial B/M/P, draw subtle lip-tinted contact crease shadow
           if (visemeState.lipOpen < 0.01 && visemeState.lowerLipTuck > 0.1 && visemeState.pucker > 0.04) {
             const leftCorner = deformed[mpIndexToVertex.get(78)];
             const midPt = deformed[mpIndexToVertex.get(13)];
             const rightCorner = deformed[mpIndexToVertex.get(308)];
             if (leftCorner && midPt && rightCorner) {
+              const upRef = faceMetrics.upperLipColor || { r: 120, g: 64, b: 60 };
               ctx.save();
-              ctx.strokeStyle = 'rgba(28, 8, 10, 0.34)';
-              ctx.lineWidth = Math.max(1.2, faceMetrics.faceHeight * 0.0045);
+              ctx.strokeStyle = `rgba(${Math.round(upRef.r * 0.34)}, ${Math.round(upRef.g * 0.22)}, ${Math.round(upRef.b * 0.22)}, 0.32)`;
+              ctx.lineWidth = Math.max(1.1, faceMetrics.faceHeight * 0.0042);
               ctx.lineCap = 'round';
               ctx.beginPath();
               ctx.moveTo(leftCorner.x, leftCorner.y);
@@ -4325,13 +4568,13 @@
             const rightCorner = deformed[mpIndexToVertex.get(308)];
             if (upperMid && leftCorner && rightCorner) {
               const toothW = Math.hypot(rightCorner.x - leftCorner.x, rightCorner.y - leftCorner.y);
-              const toothH = faceMetrics.faceHeight * 0.022 * clamp(visemeState.lowerLipTuck, 0, 1);
+              const toothH = faceMetrics.faceHeight * 0.028 * clamp(visemeState.lowerLipTuck, 0, 1);
               ctx.save();
-              ctx.globalAlpha = clamp((visemeState.lowerLipTuck - 0.3) * 1.4, 0, 0.94);
+              ctx.globalAlpha = smoothstep(0.32, 0.72, visemeState.lowerLipTuck) * 0.92;
               ctx.beginPath();
               ctx.ellipse(
                 (leftCorner.x + rightCorner.x) * 0.5,
-                upperMid.y + toothH * 0.45,
+                upperMid.y + toothH * 0.42,
                 toothW * 0.4,
                 toothH * 0.96,
                 0,
@@ -4340,7 +4583,7 @@
               );
               ctx.clip();
               drawTeethArch(
-                (leftCorner.x + rightCorner.x) * 0.5,
+                (leftCorner.x + rightCorner.x) * 0.5 - (faceMetrics.lastHeadYawPx || 0) * 0.2,
                 upperMid.y,
                 toothW,
                 toothH,
@@ -4651,17 +4894,25 @@
           btn.setAttribute('aria-checked', String(btn.dataset.emotion === emotion));
         }
         if (emotion === 'happy') {
-          smileTarget = 0.85;
-          browBiasTarget = 0.25;
+          smileTarget = 1.15;
+          browBiasTarget = 0.42;
+          angerTarget = 0;
         } else if (emotion === 'serious') {
-          smileTarget = -0.15;
-          browBiasTarget = -0.45;
+          smileTarget = -0.34;
+          browBiasTarget = -0.82;
+          angerTarget = 0;
         } else if (emotion === 'excited') {
-          smileTarget = 0.55;
-          browBiasTarget = 0.85;
+          smileTarget = 0.94;
+          browBiasTarget = 1.15;
+          angerTarget = 0;
+        } else if (emotion === 'angry') {
+          smileTarget = -0.52;
+          browBiasTarget = -1.25;
+          angerTarget = 1.0;
         } else {
-          smileTarget = 0;
-          browBiasTarget = 0;
+          smileTarget = 0.08;
+          browBiasTarget = 0.05;
+          angerTarget = 0;
         }
       }
 
@@ -4669,14 +4920,29 @@
         btn.addEventListener('click', () => setEmotion(btn.dataset.emotion));
       }
 
+      emotionGainSlider.addEventListener('input', () => {
+        emotionGain = Number(emotionGainSlider.value);
+        emotionGainVal.textContent = `${emotionGain.toFixed(1)}x`;
+      });
+
       mouthGainSlider.addEventListener('input', () => {
         mouthGain = Number(mouthGainSlider.value);
         mouthGainVal.textContent = `${mouthGain.toFixed(1)}x`;
       });
 
+      jawGainSlider.addEventListener('input', () => {
+        jawGain = Number(jawGainSlider.value);
+        jawGainVal.textContent = `${jawGain.toFixed(1)}x`;
+      });
+
       breathSlider.addEventListener('input', () => {
         breathGain = Number(breathSlider.value);
         breathVal.textContent = `${breathGain.toFixed(1)}x`;
+      });
+
+      headGainSlider.addEventListener('input', () => {
+        headGain = Number(headGainSlider.value);
+        headGainVal.textContent = `${headGain.toFixed(1)}x`;
       });
 
       autoBlinkToggle.addEventListener('change', () => {
